@@ -24,3 +24,7 @@ deploy to gh pages:
 - ascii art: https://patorjk.com/software/taag
 - Dust texture: https://www.toptal.com/designers/subtlepatterns/dust/
 - crt effect: https://dev.to/remojansen/building-a-retro-crt-terminal-website-with-webgl-and-github-copilot-claude-opus-35-3jfd
+
+fonts
+- Helvetica Now Pro Display ExtraBlack
+- Neue Haas Grotesk Display Pro 95 Black
