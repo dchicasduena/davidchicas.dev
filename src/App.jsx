@@ -1,5 +1,5 @@
 import React, { useLayoutEffect } from 'react';
-import { BrowserRouter as Router, useLocation } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import './App.css';
 
 import Footer from './components/Footer';
@@ -87,17 +87,20 @@ const Portfolio = () => {
       <div className="page-content">
         <main id="main">
           {pageContent}
-          <Footer />
+          <Footer isContactPage={normalizedPath === '/contact'} />
         </main>
       </div>
     </div>
   );
 };
 
-const App = () => (
-  <Router>
-    <Portfolio />
-  </Router>
-);
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: <Portfolio />,
+  },
+]);
+
+const App = () => <RouterProvider router={router} />;
 
 export default App;

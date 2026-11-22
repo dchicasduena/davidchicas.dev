@@ -1,11 +1,14 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { vi } from 'vitest';
 
 vi.mock('react-router-dom', () => ({
-  BrowserRouter: ({ children }) => <>{children}</>,
+  createBrowserRouter: (routes) => routes[0].element,
+  RouterProvider: ({ router }) => router,
   useLocation: () => ({ pathname: globalThis.location.pathname }),
-  Link: ({ to, children, ...props }) => <a href={to} {...props}>{children}</a>,
+  Link: ({ to, children, viewTransition, ...props }) => (
+    <a href={to} data-view-transition={viewTransition} {...props}>{children}</a>
+  ),
 }));
 
 import App from './App';
@@ -18,6 +21,14 @@ test('renders the home page and navigation links to section pages', () => {
   expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about');
   expect(screen.getByRole('link', { name: /projects/i })).toHaveAttribute('href', '/projects');
   expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute('href', '/contact');
+  expect(screen.getByRole('link', { name: 'david chicas' }))
+    .toHaveAttribute('data-view-transition', 'true');
+  expect(screen.getByRole('link', { name: /about/i }))
+    .toHaveAttribute('data-view-transition', 'true');
+  expect(screen.getByRole('link', { name: /projects/i }))
+    .toHaveAttribute('data-view-transition', 'true');
+  expect(screen.getByRole('link', { name: /contact/i }))
+    .toHaveAttribute('data-view-transition', 'true');
   expect(screen.queryByRole('heading', { name: /^about$/i })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /projects/i })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /contact/i })).not.toBeInTheDocument();
@@ -75,10 +86,138 @@ test.each([
   window.history.pushState({}, '', path);
   const { container } = render(<App />);
 
-  expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+  if (path === '/contact') {
+    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+  } else {
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+  }
   expect(screen.queryByRole('heading', { name: /david chicas/i })).not.toBeInTheDocument();
+  if (path === '/contact') {
+    expect(container.querySelector('.contact-callout-signature'))
+      .toHaveTextContent('get in touch.');
+    expect(screen.queryByText('Ways to get in touch:')).not.toBeInTheDocument();
+    const contactPage = container.querySelector('.contact-page');
+    expect(contactPage.querySelector('br + br + .contact-email-row')).toBeInTheDocument();
+    expect(contactPage).not.toHaveTextContent(/dech89|dchicasduena|discord/i);
+    expect(contactPage.querySelector('.contact-link')).toHaveTextContent('contact@davidchicas.me');
+    expect(screen.getByRole('button', {
+      name: 'Copy contact@davidchicas.me to clipboard',
+    })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'contact@davidchicas.me' }))
+      .not.toBeInTheDocument();
+    const contactLinkedin = contactPage.querySelector(
+      'a[href="https://ca.linkedin.com/in/davidchicas"]',
+    );
+    const contactGithub = contactPage.querySelector(
+      'a[href="https://github.com/dchicasduena"]',
+    );
+    expect(contactLinkedin).toHaveTextContent('linkedin');
+    expect(contactLinkedin.querySelector('[aria-hidden="true"]').tagName).toBe('SUP');
+    expect(contactLinkedin.querySelector('[aria-hidden="true"]')).toHaveTextContent('↗');
+    expect(contactGithub).toHaveTextContent('github');
+    expect(contactGithub.querySelector('[aria-hidden="true"]').tagName).toBe('SUP');
+    expect(contactGithub.querySelector('[aria-hidden="true"]')).toHaveTextContent('↗');
+    const footer = container.querySelector('.footer');
+    expect(footer.querySelector('a[href="https://github.com/dchicasduena"]'))
+      .not.toBeInTheDocument();
+    expect(footer.querySelector('a[href="https://ca.linkedin.com/in/davidchicas"]'))
+      .not.toBeInTheDocument();
+    expect(footer.querySelector('a[href="https://davidchicas.me/assets/resume.pdf"]'))
+      .toBeInTheDocument();
+  }
   if (path === '/projects') {
     expect(container.querySelector('.App')).toHaveClass('App--projects');
+  }
+});
+
+test('finishes the email scramble after pointer leave and restarts on a later hover', () => {
+  window.history.pushState({}, '', '/contact');
+  const { container } = render(<App />);
+
+  const email = container.querySelector('.contact-link');
+  vi.useFakeTimers();
+  try {
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+
+    const firstRun = container.querySelector('.contact-link .scramble-text');
+    expect(firstRun).toHaveAttribute('data-mode', 'glyphs');
+    expect(firstRun.querySelector('.scramble-caret')).not.toBeInTheDocument();
+    const feedback = container.querySelector('.contact-copy-feedback');
+    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback.querySelector('.contact-copy-icon--copy svg'))
+      .toHaveAttribute('viewBox', '0 0 24 24');
+
+    fireEvent.pointerLeave(email, { pointerType: 'mouse' });
+    expect(firstRun).toBeInTheDocument();
+    expect(feedback).toHaveAttribute('data-visible', 'false');
+    act(() => vi.advanceTimersByTime(1500));
+    expect(container.querySelector('.scramble-final.is-hidden')).not.toBeInTheDocument();
+
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+    const nextRun = container.querySelector('.contact-link .scramble-text');
+    expect(nextRun).not.toBe(firstRun);
+    expect(nextRun.querySelector('.scramble-final.is-hidden')).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test('keeps the check after pointer leave until timeout, then hides it', async () => {
+  window.history.pushState({}, '', '/contact');
+  const writeText = vi.fn().mockResolvedValue();
+  const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText },
+  });
+  vi.useFakeTimers();
+
+  try {
+    const { container } = render(<App />);
+    const email = screen.getByRole('button', {
+      name: 'Copy contact@davidchicas.me to clipboard',
+    });
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+    fireEvent.click(email);
+    await act(async () => Promise.resolve());
+
+    const feedback = container.querySelector('.contact-copy-feedback');
+    expect(writeText).toHaveBeenCalledWith('contact@davidchicas.me');
+    expect(feedback).toHaveAttribute('data-copied', 'true');
+    expect(feedback.querySelector('.contact-copy-icon--copied svg'))
+      .toHaveAttribute('viewBox', '0 0 24 24');
+    expect(feedback.querySelector('.contact-copy-status-text'))
+      .toHaveTextContent('Email copied to clipboard');
+
+    fireEvent.pointerLeave(email, { pointerType: 'mouse' });
+    expect(feedback).toHaveAttribute('data-copied', 'true');
+    expect(feedback).toHaveAttribute('data-visible', 'true');
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600);
+    });
+    expect(feedback).toHaveAttribute('data-copied', 'true');
+    expect(feedback).toHaveAttribute('data-visible', 'false');
+
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+    expect(feedback).toHaveAttribute('data-copied', 'false');
+    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback.querySelector('.contact-copy-icon--copy svg'))
+      .toHaveAttribute('viewBox', '0 0 24 24');
+
+    fireEvent.click(email);
+    await act(async () => Promise.resolve());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600);
+    });
+    expect(feedback).toHaveAttribute('data-copied', 'false');
+    expect(feedback).toHaveAttribute('data-visible', 'true');
+  } finally {
+    vi.useRealTimers();
+    if (clipboardDescriptor) {
+      Object.defineProperty(navigator, 'clipboard', clipboardDescriptor);
+    } else {
+      delete navigator.clipboard;
+    }
   }
 });
 

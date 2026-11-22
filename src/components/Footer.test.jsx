@@ -40,6 +40,7 @@ it('renders footer links with external-link indicators, without the info link or
   );
   [linkedin, github, resume].forEach((link) => {
     expect(link.querySelector('.footer-link-indicator')).toHaveTextContent('↗');
+    expect(link.querySelector('.footer-link-indicator').tagName).toBe('SPAN');
   });
   expect(screen.queryByRole('link', { name: 'info' })).not.toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Email' })).not.toBeInTheDocument();

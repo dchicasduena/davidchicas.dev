@@ -48,7 +48,7 @@ it('rotates through the configured titles with their line breaks', () => {
   });
 
   const heading = screen.getByRole('heading', { level: 1 });
-  expect(heading).toHaveAttribute('aria-label', 'david chicas frontend\ndesigner');
+  expect(heading).toHaveAttribute('aria-label', 'david chicas front-end\ndesigner');
   expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
 
   act(() => {

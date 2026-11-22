@@ -94,26 +94,30 @@ const FooterAccent = () => {
   );
 };
 
-const Footer = () => (
+const Footer = ({ isContactPage = false }) => (
   <footer className="footer" role="contentinfo">
     <div className="footer-content">
       <nav className="social-links" aria-label="External links">
-        <ButtonLink className="legacy-link"
-          href="https://ca.linkedin.com/in/davidchicas"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          linkedin
-          <span className="footer-link-indicator" aria-hidden="true">↗</span>
-        </ButtonLink>
-        <ButtonLink className="legacy-link"
-          href="https://github.com/dchicasduena"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          github
-          <span className="footer-link-indicator" aria-hidden="true">↗</span>
-        </ButtonLink>
+        {!isContactPage && (
+          <>
+            <ButtonLink className="legacy-link"
+              href="https://ca.linkedin.com/in/davidchicas"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              linkedin
+              <span className="footer-link-indicator" aria-hidden="true">↗</span>
+            </ButtonLink>
+            <ButtonLink className="legacy-link"
+              href="https://github.com/dchicasduena"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              github
+              <span className="footer-link-indicator" aria-hidden="true">↗</span>
+            </ButtonLink>
+          </>
+        )}
         <ButtonLink className="legacy-link"
           href="https://davidchicas.me/assets/resume.pdf"
           target="_blank"

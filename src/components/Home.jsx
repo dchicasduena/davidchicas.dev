@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 import ScrambleText from './dithercn/scramble-text';
 
-const TITLES = ['software\ndeveloper', 'frontend\ndesigner', 'bad movie\nlover'];
+const TITLES = ['software\ndeveloper', 'front-end\ndesigner', 'bad movie\nlover'];
 const TITLE_ROTATION_INTERVAL = 30000;
 
 const Home = () => {
