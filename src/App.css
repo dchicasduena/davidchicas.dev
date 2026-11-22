@@ -78,6 +78,7 @@
   padding: 0 20px;
   background: transparent;
   color: var(--text);
+  font-family: 'Inter', Arial, sans-serif;
 }
 
 .masthead .section-nav {
@@ -88,7 +89,7 @@
 .masthead .home-link[data-slot="button"] {
   color: var(--text);
   font-size: var(--font-copy);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .masthead .section-links a {
@@ -135,7 +136,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: transform 160ms var(--ease-out);
 }
@@ -159,7 +160,7 @@
   display: flex;
   align-items: center;
   gap: 26px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .section-links a,
@@ -180,7 +181,7 @@
 
 .section-links a {
   padding: 4px 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .section-links a,
@@ -226,10 +227,10 @@
 .introduction-title {
   display: grid;
   grid-template-areas: "name role";
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: max-content max-content;
   column-gap: 0.28em;
   row-gap: 0;
-  width: min(100%, 24ch);
+  width: max-content;
   max-width: 100%;
   margin: 0 auto 20px;
   font-family: 'Inter', Arial, sans-serif;
@@ -269,21 +270,17 @@
   grid-area: role;
   grid-template-areas: "role";
   align-items: center;
+  width: max-content;
   min-width: 0;
 }
 
-.introduction-role-reserve,
 .introduction-role-current {
   grid-area: role;
-  width: 100%;
+  width: max-content;
   min-width: 0;
   line-height: inherit;
   text-align: left;
   white-space: normal;
-}
-
-.introduction-role-reserve {
-  visibility: hidden;
 }
 
 .introduction-role-current {
@@ -773,7 +770,6 @@
     justify-items: center;
   }
 
-  .introduction-role-reserve,
   .introduction-role-current {
     width: 100%;
     text-align: center;
@@ -816,10 +812,6 @@
     padding: 12px 0;
   }
 
-  .section-links {
-    order: -1;
-  }
-
   .masthead .home-link[data-slot="button"] {
     padding-inline: 0;
   }
@@ -831,7 +823,7 @@
   .section-links {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-end;
     gap: 0;
     max-height: 0;
     overflow: hidden;
@@ -859,9 +851,10 @@
   }
 
   .masthead .section-links a {
-    width: 100%;
-    justify-content: flex-start;
+    width: auto;
+    justify-content: flex-end;
     padding: 10px 0;
+    text-align: right;
   }
 
   .footer .social-links {

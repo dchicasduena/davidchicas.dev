@@ -13,6 +13,14 @@
 @font-face {
   font-family: 'Inter';
   font-style: normal;
+  font-weight: 600;
+  font-display: optional;
+  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
   font-weight: 900;
   font-display: optional;
   src: url('@fontsource/inter/files/inter-latin-900-normal.woff2') format('woff2');

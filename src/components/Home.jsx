@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 import ScrambleText from './dithercn/scramble-text';
 
-const TITLES = ['software developer', 'frontend\ndesigner', 'bad movie\nlover'];
-const ROLE_RESERVE = TITLES.reduce(
-  (longest, title) => (title.length > longest.length ? title : longest),
-  '',
-);
+const TITLES = ['software\ndeveloper', 'frontend\ndesigner', 'bad movie\nlover'];
 const TITLE_ROTATION_INTERVAL = 30000;
 
 const Home = () => {
@@ -38,7 +34,6 @@ const Home = () => {
           <span className="introduction-name introduction-name-last">chicas</span>
         </span>
         <span className="introduction-role-group" aria-hidden="true">
-          <span className="introduction-role-reserve">{ROLE_RESERVE}</span>
           <ScrambleText className="introduction-role-current" caret="always">
             {title}
           </ScrambleText>
