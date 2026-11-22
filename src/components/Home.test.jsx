@@ -1,127 +1,89 @@
-import { fireEvent, render, waitFor } from '@testing-library/react';
 import React from 'react';
+import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import Home from './Home';
 
-it('does not show the fallback name while the ASCII art is loading', async () => {
-  const originalMatchMedia = window.matchMedia;
-  let resolveDesktopArt;
-  let resolveMobileArt;
-  const desktopArt = new Promise((resolve) => {
-    resolveDesktopArt = resolve;
-  });
-  const mobileArt = new Promise((resolve) => {
-    resolveMobileArt = resolve;
-  });
-  vi.stubGlobal('fetch', vi.fn((path) => (
-    path.includes('-mobile') ? mobileArt : desktopArt
-  )));
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  });
+vi.mock('./dithercn/dither-text', () => ({
+  DitherText: ({
+    as: Tag,
+    children,
+    bloom,
+    cell,
+    direction,
+    fill,
+    speed,
+    to,
+    ...props
+  }) => (
+    <Tag
+      {...props}
+      data-bloom={bloom}
+      data-cell={cell}
+      data-direction={direction}
+      data-fill={fill}
+      data-speed={speed}
+      data-to={to}
+    >
+      {children}
+    </Tag>
+  ),
+}));
 
-  try {
-    const { container } = render(<Home />);
-    const desktopTitle = container.querySelector('.ascii-title-art');
-    const mobileTitle = container.querySelector('.ascii-title-mobile');
+vi.mock('./dithercn/dissolve-text', () => ({
+  DissolveText: ({
+    as: Tag = 'span',
+    by,
+    cell,
+    children,
+    delay,
+    direction,
+    matrix,
+    speed,
+    stagger,
+    ...props
+  }) => (
+    <Tag
+      {...props}
+      data-by={by}
+      data-cell={cell}
+      data-delay={delay}
+      data-direction={direction}
+      data-matrix={matrix}
+      data-speed={speed}
+      data-stagger={stagger}
+    >
+      {children}
+    </Tag>
+  ),
+}));
 
-    expect(desktopTitle.textContent).toBe('');
-    expect(mobileTitle.textContent).toBe('');
+it('renders David Chicas as the dithered, accessible page heading', () => {
+  const { container } = render(<Home />);
+  const heading = screen.getByRole('heading', { level: 1, name: 'David Chicas' });
 
-    resolveDesktopArt({
-      ok: true,
-      text: () => Promise.resolve('ASCII ART'),
-    });
-    resolveMobileArt({
-      ok: true,
-      text: () => Promise.resolve('MOBILE ASCII'),
-    });
-
-    await waitFor(() => {
-      expect(desktopTitle.textContent).toBe('ASCII ART');
-      expect(mobileTitle.textContent).toBe('MOBILE ASCII');
-    });
-  } finally {
-    window.matchMedia = originalMatchMedia;
-    vi.unstubAllGlobals();
-  }
+  expect(heading).toHaveAttribute('id', 'page-title');
+  expect(heading).toHaveAttribute('data-fill', 'gradient');
+  expect(heading).toHaveAttribute('data-direction', 'down');
+  expect(heading).toHaveAttribute('data-bloom', 'high');
+  expect(heading).toHaveAttribute('data-speed', '1.5');
+  expect(heading).toHaveAttribute('data-cell', '3');
+  expect(heading).toHaveAttribute('data-to', '0.7');
+  expect(container.querySelector('.ascii-title')).not.toBeInTheDocument();
 });
 
-it('keeps the ASCII title still when reduced motion is requested', async () => {
-  const originalMatchMedia = window.matchMedia;
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  });
+it('reveals the intro description by character without terminal markers', () => {
+  render(<Home />);
+  const description = screen.getByText(/Software developer in Newfoundland, Canada/);
 
-  try {
-    const { container } = render(<Home />);
-    const asciiTitle = container.querySelector('.ascii-title span');
-
-    await waitFor(() => expect(asciiTitle.textContent).not.toBe(''));
-    const completeTitle = asciiTitle.textContent;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    expect(asciiTitle.textContent).toBe(completeTitle);
-  } finally {
-    window.matchMedia = originalMatchMedia;
-  }
-});
-
-it('highlights ASCII characters within a nine-character pointer radius', async () => {
-  const originalMatchMedia = window.matchMedia;
-  const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    measureText: () => ({ width: 4.8 }),
-  });
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  });
-
-  try {
-    const { container } = render(<Home />);
-    const title = container.querySelector('#page-title');
-    const highlightedArt = container.querySelector('.ascii-title-highlight .ascii-title-art');
-    const highlightLayer = container.querySelector('.ascii-title-highlight');
-    highlightedArt.getBoundingClientRect = vi.fn(() => ({
-      left: 10,
-      top: 20,
-      right: 210,
-      bottom: 120,
-      width: 200,
-      height: 100,
-    }));
-
-    await waitFor(() => expect(highlightedArt.textContent.length).toBeGreaterThan(6));
-    fireEvent.pointerMove(title, { pointerType: 'mouse', clientX: 22, clientY: 22 });
-
-    await waitFor(() => {
-      expect(highlightLayer).toHaveClass('is-active');
-      expect(highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length)
-        .toBeGreaterThan(0);
-    });
-
-    const firstHighlightedCount =
-      highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length;
-    fireEvent.pointerMove(title, { pointerType: 'mouse', clientX: 32, clientY: 22 });
-    await waitFor(() => {
-      expect(highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length)
-        .not.toBe(firstHighlightedCount);
-    });
-
-    fireEvent.pointerLeave(title);
-    await waitFor(() => {
-      expect(highlightLayer).not.toHaveClass('is-active');
-    });
-
-    fireEvent.pointerMove(title, { pointerType: 'touch', clientX: 22, clientY: 22 });
-    expect(highlightLayer).not.toHaveClass('is-active');
-  } finally {
-    window.matchMedia = originalMatchMedia;
-    getContext.mockRestore();
-  }
+  expect(description.tagName).toBe('P');
+  expect(description).toHaveClass('intro-detail');
+  expect(description).toHaveAttribute('data-by', 'char');
+  expect(description).toHaveAttribute('data-matrix', 'bayer8');
+  expect(description).toHaveAttribute('data-cell', '2');
+  expect(description).toHaveAttribute('data-delay', '200');
+  expect(description).toHaveAttribute('data-direction', 'random');
+  expect(description).toHaveAttribute('data-speed', '1.75');
+  expect(description).toHaveAttribute('data-stagger', '45');
+  expect(description.querySelector('.project-number')).toBeNull();
+  expect(description).not.toHaveTextContent('>');
 });

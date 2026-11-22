@@ -17,7 +17,8 @@
     "tailwind-merge": "^3.7.0"
   },
   "scripts": {
-    "deploy": "node scripts/deploy.mjs",
+    "predeploy": "node scripts/confirm-deploy.mjs && npm run build",
+    "deploy": "gh-pages -d build",
     "start": "vite",
     "build": "vite build",
     "postbuild": "node scripts/copy-404.js",
