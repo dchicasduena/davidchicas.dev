@@ -24,8 +24,8 @@ deploy to gh pages:
 - dither engine: https://dithercn.dev/
 
 fonts
-- Helvetica Now Pro Display ExtraBlack
-- Neue Haas Grotesk Display Pro 95 Black
+- Inter
+- IBM Plex Mono
 
 colors
 - 0A0A0A

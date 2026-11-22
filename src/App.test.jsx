@@ -72,12 +72,11 @@ test('keeps legacy project URLs and shows their project entry', () => {
   expect(screen.getByRole('heading', { name: /card binder/i })).toBeInTheDocument();
 });
 
-test('shows the 404 screen and a link back home for unknown routes', () => {
+test('shows the original 404 styling with the dither effect for unknown routes', () => {
   window.history.pushState({}, '', '/missing-page');
   render(<App />);
 
   expect(screen.getByRole('heading', { name: /sorry something went wrong/i })).toBeInTheDocument();
+  expect(document.querySelector('.not-found-dither-canvas')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /go back/i })).toHaveAttribute('href', '/');
-  expect(screen.getByRole('heading', { name: /sorry something went wrong/i }))
-    .not.toHaveAttribute('data-fill');
 });

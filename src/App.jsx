@@ -8,7 +8,7 @@ import Home from './components/Home';
 import AboutMe from './components/AboutMe';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
-import { ButtonLink } from './components/ui/button';
+import NotFound from './components/dithercn/not-found';
 import { MeshGradient } from './components/dithercn/mesh-gradient';
 
 const legacyProjectRoutes = {
@@ -58,16 +58,7 @@ const Portfolio = () => {
 
   const pageContent = isPortfolioPath
     ? (isHome ? <Home /> : <Page />)
-    : (
-      <div className="not-found-content">
-        <h1>Sorry something went wrong</h1>
-        <p className="project-links">
-          <ButtonLink className="legacy-link" href="/">
-            GO BACK
-          </ButtonLink>
-        </p>
-      </div>
-    );
+    : <NotFound />;
 
   return (
     <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
