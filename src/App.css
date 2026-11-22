@@ -269,12 +269,14 @@
   grid-area: role;
   grid-template-areas: "role";
   align-items: center;
+  min-width: 0;
 }
 
 .introduction-role-reserve,
 .introduction-role-current {
   grid-area: role;
-  width: 12ch;
+  width: 100%;
+  min-width: 0;
   line-height: inherit;
   text-align: left;
   white-space: normal;
@@ -863,7 +865,10 @@
   }
 
   .footer .social-links {
+    width: 100%;
     gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .footer-content {
