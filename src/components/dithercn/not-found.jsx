@@ -101,9 +101,11 @@ const NotFound = () => {
   const rasterRef = useRef(null);
   const imageRef = useRef(null);
   const accentRef = useRef([115, 134, 213]);
+  const timeRef = useRef(STILL_TIME);
   const [canvasReady, setCanvasReady] = useState(false);
 
   const draw = useCallback((time) => {
+    timeRef.current = time;
     const root = rootRef.current;
     const canvas = canvasRef.current;
     const raster = rasterRef.current;
@@ -156,6 +158,21 @@ const NotFound = () => {
     context.putImageData(imageRef.current, 0, 0);
     setCanvasReady(true);
   }, []);
+
+  useEffect(() => {
+    const updateAccent = () => {
+      const root = rootRef.current;
+      if (!root) {
+        return;
+      }
+
+      accentRef.current = getAccentRgb(root);
+      draw(timeRef.current);
+    };
+
+    window.addEventListener('accent-color-change', updateAccent);
+    return () => window.removeEventListener('accent-color-change', updateAccent);
+  }, [draw]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -223,7 +240,7 @@ const NotFound = () => {
       </div>
       <h1 id="not-found-title">Sorry something went wrong</h1>
       <p className="project-links">
-        <ButtonLink className="legacy-link" href="/">
+        <ButtonLink className="legacy-link" to="/">
           GO BACK
         </ButtonLink>
       </p>

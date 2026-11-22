@@ -1,7 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import React from 'react';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import Footer from './Footer';
+
+const accentProperties = ['--purple', '--primary', '--ring', '--dither-color-purple'];
+const initialAccentValues = accentProperties.map((property) => (
+  document.documentElement.style.getPropertyValue(property)
+));
+
+afterEach(() => {
+  accentProperties.forEach((property, index) => {
+    const value = initialAccentValues[index];
+    if (value) {
+      document.documentElement.style.setProperty(property, value);
+    } else {
+      document.documentElement.style.removeProperty(property);
+    }
+  });
+});
 
 it('renders text footer links without icons, the info link, or the portfolio assistant', () => {
   const { container } = render(<Footer />);
@@ -22,5 +38,51 @@ it('renders text footer links without icons, the info link, or the portfolio ass
   expect(screen.queryByRole('link', { name: 'Email' })).not.toBeInTheDocument();
   expect(container.querySelectorAll('i')).toHaveLength(0);
   expect(screen.queryByRole('region', { name: 'Portfolio assistant' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  expect(container.querySelector('input, textarea')).not.toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Accent color hex code' }))
+    .toHaveTextContent('#7386D5');
+});
+
+it('updates the accent variables when a valid hex color is entered', () => {
+  const { getByRole } = render(<Footer />);
+  const editor = getByRole('textbox', { name: 'Accent color hex code' });
+
+  editor.focus();
+  editor.textContent = '#12ab34';
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  editor.blur();
+
+  expect(editor).toHaveTextContent('#12AB34');
+  expect(document.documentElement.style.getPropertyValue('--purple')).toBe('#12AB34');
+  expect(document.documentElement.style.getPropertyValue('--primary')).toBe('#12AB34');
+  expect(document.documentElement.style.getPropertyValue('--ring')).toBe('#12AB34');
+  expect(document.documentElement.style.getPropertyValue('--dither-color-purple'))
+    .toBe('#12AB34');
+});
+
+it('keeps the selected accent when the footer remounts between pages', () => {
+  const { getByRole, unmount } = render(<Footer />);
+  const editor = getByRole('textbox', { name: 'Accent color hex code' });
+
+  editor.focus();
+  editor.textContent = '#12ab34';
+  editor.blur();
+  unmount();
+
+  render(<Footer />);
+  expect(screen.getByRole('textbox', { name: 'Accent color hex code' }))
+    .toHaveTextContent('#12AB34');
+});
+
+it('ignores invalid accent input without changing the displayed color', () => {
+  const { getByRole } = render(<Footer />);
+  const editor = getByRole('textbox', { name: 'Accent color hex code' });
+
+  editor.focus();
+  editor.textContent = 'red; background: url(https://example.com)';
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+  editor.blur();
+
+  expect(editor).toHaveTextContent('#7386D5');
+  expect(document.documentElement.style.getPropertyValue('--purple')).toBe('');
 });

@@ -50,11 +50,11 @@ const Portfolio = () => {
 
     if (targetId) {
       document.getElementById(targetId)?.scrollIntoView?.({ block: 'start' });
-    } else if (isHome) {
+    } else {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
-  }, [isHome, legacyProjectId]);
+  }, [isHome, legacyProjectId, normalizedPath]);
 
   const pageContent = isPortfolioPath
     ? (isHome ? <Home /> : <Page />)

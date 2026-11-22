@@ -39,25 +39,24 @@ it('keeps the caret visible and blinking after the role scramble completes', () 
   expect(heading.querySelector('.scramble-caret')).toHaveClass('is-blinking');
 });
 
-it('rotates between the configured titles', () => {
+it('rotates through the configured titles with their line breaks', () => {
   vi.useFakeTimers();
   render(<Home />);
 
   act(() => {
-    vi.advanceTimersByTime(29999);
+    vi.advanceTimersByTime(30000);
   });
 
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'david chicas software developer' }),
-  ).toBeInTheDocument();
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading).toHaveAttribute('aria-label', 'david chicas frontend\ndesigner');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
 
   act(() => {
-    vi.advanceTimersByTime(1);
+    vi.advanceTimersByTime(30000);
   });
 
-  expect(
-    screen.getByRole('heading', { level: 1, name: 'david chicas software developer 2' }),
-  ).toBeInTheDocument();
+  expect(heading).toHaveAttribute('aria-label', 'david chicas bad movie\nlover');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
 });
 
 it('renders the intro description as regular text', () => {

@@ -93,7 +93,7 @@
 .masthead .home-link[data-slot="button"]:hover,
 .masthead .home-link[data-slot="button"]:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .masthead .section-links a:hover,
@@ -101,7 +101,7 @@
 .masthead .section-links .legacy-link[data-slot="button"]:hover,
 .masthead .section-links .legacy-link[data-slot="button"]:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .section-nav {
@@ -143,7 +143,7 @@
 .menu-toggle:hover,
 .menu-toggle:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .section-links {
@@ -197,7 +197,7 @@
 .section-links a:hover,
 .section-links a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
   text-decoration: underline;
 }
 
@@ -232,8 +232,8 @@
   color: var(--text);
   text-shadow:
     0 0 0.12em rgba(247, 247, 237, 0.42),
-    0 0 0.35em rgba(115, 134, 213, 0.48),
-    0 0 0.75em rgba(115, 134, 213, 0.24);
+    0 0 0.35em rgba(247, 247, 237, 0.48),
+    0 0 0.75em rgba(247, 247, 237, 0.24);
 }
 
 .introduction-name-group {
@@ -293,6 +293,7 @@
 
 .introduction-role-current.scramble-text {
   display: block;
+  white-space: pre-line;
 }
 
 .scramble-slot {
@@ -524,13 +525,13 @@
 .project-entry .project-links a:hover,
 .project-entry .project-links a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .social-links a:hover,
 .social-links a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .contact-list {
@@ -564,7 +565,7 @@
 .contact-list a:hover,
 .contact-list a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .footer {
@@ -587,6 +588,26 @@
   margin: 0 auto;
 }
 
+.footer-accent-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  color: #474747;
+  font-size: var(--font-copy);
+  white-space: nowrap;
+}
+
+.footer-accent-picker:hover,
+.footer-accent-picker:focus-within {
+  color: var(--purple);
+}
+
+.footer-accent-input {
+  min-width: 7ch;
+  cursor: url('./assets/cursors/Text Select Light.cur'), text;
+  outline: none;
+}
+
 .footer .social-links a {
   display: inline-flex;
   width: auto;
@@ -601,7 +622,7 @@
 .footer .social-links a:hover,
 .footer .social-links a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
 }
 
 .footer a {
@@ -648,18 +669,18 @@
   letter-spacing: 0.06em;
   line-height: 1;
   text-shadow:
-    0 0 14px rgba(115, 134, 213, 0.8),
-    0 0 36px rgba(115, 134, 213, 0.55),
-    0 0 72px rgba(115, 134, 213, 0.32);
+    0 0 14px color-mix(in srgb, var(--purple) 80%, transparent),
+    0 0 36px color-mix(in srgb, var(--purple) 55%, transparent),
+    0 0 72px color-mix(in srgb, var(--purple) 32%, transparent);
 }
 
 .not-found-dither-canvas {
   display: block;
   image-rendering: pixelated;
   filter:
-    drop-shadow(0 0 8px rgba(115, 134, 213, 0.85))
-    drop-shadow(0 0 24px rgba(115, 134, 213, 0.65))
-    drop-shadow(0 0 56px rgba(115, 134, 213, 0.42));
+    drop-shadow(0 0 8px color-mix(in srgb, var(--purple) 85%, transparent))
+    drop-shadow(0 0 24px color-mix(in srgb, var(--purple) 65%, transparent))
+    drop-shadow(0 0 56px color-mix(in srgb, var(--purple) 42%, transparent));
 }
 
 .not-found-dither.is-ready .not-found-dither-fallback {
@@ -838,6 +859,10 @@
 
   .footer .social-links a {
     font-size: var(--font-link);
+  }
+
+  .footer-accent-picker {
+    display: none;
   }
 
   .social-links a {

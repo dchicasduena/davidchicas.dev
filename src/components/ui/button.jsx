@@ -1,5 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva } from "class-variance-authority";
+import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -58,12 +59,28 @@ function ButtonLink({
   className,
   variant = "link",
   size = "default",
+  to,
+  href,
   ...props
 }) {
+  const classes = cn(buttonVariants({ variant, size, className }));
+
+  if (to) {
+    return (
+      <Link
+        data-slot="button"
+        className={classes}
+        to={to}
+        {...props}
+      />
+    );
+  }
+
   return (
     <a
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={classes}
+      href={href}
       {...props}
     />
   )

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 import ScrambleText from './dithercn/scramble-text';
 
-const TITLES = ['software developer', 'software developer 2'];
+const TITLES = ['software developer', 'frontend\ndesigner', 'bad movie\nlover'];
 const ROLE_RESERVE = TITLES.reduce(
   (longest, title) => (title.length > longest.length ? title : longest),
   '',
@@ -45,7 +45,7 @@ const Home = () => {
         </span>
       </h1>
       <p className="intro-detail">
-        Software developer in Newfoundland, Canada. Here are some of my
+        based out of st. john's, newfoundland. here are some of my
         projects, some information about me, and a couple ways to get in touch
       </p>
     </section>

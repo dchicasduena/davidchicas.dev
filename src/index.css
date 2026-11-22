@@ -144,7 +144,7 @@ a.inline-text-link {
 a:hover,
 a:focus-visible {
   color: var(--purple);
-  text-shadow: 0 0 8px rgba(115, 134, 213, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--purple) 50%, transparent);
   text-decoration: none;
 }
 
