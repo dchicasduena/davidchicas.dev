@@ -55,10 +55,13 @@ test.each([
   ['/contact', /^contact$/i],
 ])('renders only the %s section page', (path, heading) => {
   window.history.pushState({}, '', path);
-  render(<App />);
+  const { container } = render(<App />);
 
   expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /david chicas/i })).not.toBeInTheDocument();
+  if (path === '/projects') {
+    expect(container.querySelector('.App')).toHaveClass('App--projects');
+  }
 });
 
 test('keeps legacy project URLs and shows their project entry', () => {

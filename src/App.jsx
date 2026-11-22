@@ -30,6 +30,7 @@ const Portfolio = () => {
   const legacyProjectId = legacyProjectRoutes[normalizedPath];
   const Page = legacyProjectId ? Projects : sectionRoutes[normalizedPath];
   const isHome = normalizedPath === '';
+  const isProjectsPage = Page === Projects;
   const isPortfolioPath = isHome || Boolean(Page);
 
   useLayoutEffect(() => {
@@ -69,7 +70,7 @@ const Portfolio = () => {
     );
 
   return (
-    <div className="App">
+    <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
       <MeshGradient
         blobs={4}
         size={0.3}

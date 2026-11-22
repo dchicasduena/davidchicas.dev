@@ -3,9 +3,18 @@
   z-index: 1;
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   flex-direction: column;
   width: min(100% - 40px, 1280px);
   margin: 0 auto;
+}
+
+.App--projects {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 #main {
@@ -14,6 +23,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 
 .page-content {
@@ -21,6 +31,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
 }
 
 .page-background {
@@ -57,7 +68,7 @@
   margin-left: calc(50% - 50vw);
   padding: 0 20px;
   background: transparent;
-  color: #fff;
+  color: var(--text);
 }
 
 .masthead .section-nav {
@@ -66,17 +77,17 @@
 }
 
 .masthead .home-link[data-slot="button"] {
-  color: #fff;
+  color: var(--text);
   font-size: var(--font-copy);
   font-weight: 700;
 }
 
 .masthead .section-links a {
-  color: #fff;
+  color: var(--text);
 }
 
 .masthead .section-links .legacy-link[data-slot="button"] {
-  color: #fff;
+  color: var(--text);
 }
 
 .masthead .home-link[data-slot="button"]:hover,
@@ -113,7 +124,7 @@
   border: 0;
   padding: 4px 0;
   background: transparent;
-  color: #fff;
+  color: var(--text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -204,16 +215,125 @@
 }
 
 .introduction-title {
-  display: block;
+  display: grid;
+  grid-template-areas: "name role";
+  grid-template-columns: max-content 12ch;
+  column-gap: 0.28em;
+  row-gap: 0;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 12px;
-  font-size: clamp(42px, 8vw, 88px);
-  font-weight: 900;
+  margin: 0 auto 20px;
+  font-size: clamp(28px, 8vw, 88px);
+  font-weight: 400;
   letter-spacing: -0.06em;
-  line-height: 1;
+  line-height: 0.92;
   white-space: nowrap;
-  color: #fff;
+  color: var(--text);
+  text-shadow:
+    0 0 0.12em rgba(247, 247, 237, 0.42),
+    0 0 0.35em rgba(115, 134, 213, 0.48),
+    0 0 0.75em rgba(115, 134, 213, 0.24);
+}
+
+.introduction-name-group {
+  display: grid;
+  grid-area: name;
+  grid-template-rows: auto auto;
+}
+
+.introduction-name {
+  font-weight: 900;
+  text-align: right;
+}
+
+.introduction-name-first {
+  grid-row: 1;
+}
+
+.introduction-name-last {
+  grid-row: 2;
+}
+
+.introduction-role-group {
+  display: grid;
+  grid-area: role;
+  grid-template-areas: "role";
+  align-items: center;
+}
+
+.introduction-role-reserve,
+.introduction-role-current {
+  grid-area: role;
+  width: 12ch;
+  line-height: inherit;
+  text-align: left;
+  white-space: normal;
+}
+
+.introduction-role-reserve {
+  visibility: hidden;
+}
+
+.introduction-role-current {
+  display: inline-block;
+}
+
+.scramble-text {
+  display: inline-block;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  white-space: normal;
+}
+
+.scramble-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.introduction-role-current.scramble-text {
+  display: block;
+}
+
+.scramble-slot {
+  position: relative;
+  display: inline-block;
+}
+
+.scramble-final {
+  display: inline-block;
+  transition: opacity 100ms ease;
+}
+
+.scramble-final.is-hidden {
+  opacity: 0;
+}
+
+.scramble-glyph {
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  text-align: center;
+  white-space: pre;
+}
+
+.scramble-caret {
+  position: absolute;
+  top: 0.1em;
+  left: 100%;
+  width: max(2px, 0.07em);
+  height: 0.8em;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.scramble-caret.is-blinking {
+  animation: scramble-caret-blink 1s steps(2, start) infinite;
+}
+
+@keyframes scramble-caret-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 .introduction p:not(.eyebrow) {
@@ -230,6 +350,34 @@
 .text-section {
   padding: 20px 0;
   scroll-margin-top: 24px;
+}
+
+.projects-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.projects-page > .section-title {
+  flex: 0 0 auto;
+}
+
+.project-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.project-list::-webkit-scrollbar {
+  display: none;
+}
+
+.project-list:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
 }
 
 .legacy-card,
@@ -424,7 +572,7 @@
   margin-left: calc(50% - 50vw);
   margin-top: auto;
   padding: 12px 20px;
-  color: #fff;
+  color: var(--text);
   background: transparent;
   font-size: var(--font-copy);
   text-align: center;
@@ -492,6 +640,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .scramble-caret.is-blinking {
+    animation: none;
+  }
+
   .section-links a,
   .social-links a,
   .project-links a,
@@ -508,17 +660,55 @@
 @media (max-width: 780px) {
   .introduction-title {
     margin-inline: auto;
-    font-size: clamp(50px, 13vw, 64px);
-    text-align: center;
+    font-size: clamp(28px, 8vw, 62px);
   }
 
   .masthead {
     display: flex;
     padding: 0 1rem;
   }
+
 }
 
 @media (max-width: 540px) {
+  .introduction-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    row-gap: 0.08em;
+    font-size: clamp(32px, 10vw, 42px);
+  }
+
+  .introduction-name-group {
+    display: flex;
+    justify-content: center;
+    column-gap: 0.25em;
+  }
+
+  .introduction-role-group {
+    width: max-content;
+  }
+
+  .introduction-role-reserve,
+  .introduction-role-current {
+    width: max-content;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .introduction-role-current.scramble-text {
+    display: block;
+  }
+
+  .introduction-name {
+    text-align: center;
+  }
+
+  .introduction-name,
+  .introduction-role {
+    text-align: center;
+  }
+
   .App {
     width: min(100% - 32px, 1280px);
   }

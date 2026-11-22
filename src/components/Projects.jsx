@@ -59,9 +59,14 @@ const projects = [
 ];
 
 const Projects = () => (
-  <section id="projects" className="text-section">
-    <h2 className="section-title">PROJECTS</h2>
-    <div className="project-list">
+  <section id="projects" className="text-section projects-page">
+    <h2 className="section-title" id="projects-heading">PROJECTS</h2>
+    <div
+      className="project-list"
+      role="region"
+      aria-labelledby="projects-heading"
+      tabIndex={0}
+    >
       {projects.map((project) => (
         <article className="project-entry" id={`project-${project.id}`} key={project.id}>
           <Card className="legacy-card">
