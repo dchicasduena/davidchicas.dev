@@ -3,12 +3,12 @@ import { BrowserRouter as Router, useLocation } from 'react-router-dom';
 import './App.css';
 
 import Footer from './components/Footer';
+import Header from './components/Header';
 import Home from './components/Home';
 import AboutMe from './components/AboutMe';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import { ButtonLink } from './components/ui/button';
-import { NotFound } from './components/dithercn/not-found';
 import { MeshGradient } from './components/dithercn/mesh-gradient';
 
 const legacyProjectRoutes = {
@@ -18,10 +18,19 @@ const legacyProjectRoutes = {
   '/moreprojects': 'projects',
 };
 
+const sectionRoutes = {
+  '/about': AboutMe,
+  '/projects': Projects,
+  '/contact': Contact,
+};
+
 const Portfolio = () => {
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase();
-  const isPortfolioPath = normalizedPath === '' || Object.prototype.hasOwnProperty.call(legacyProjectRoutes, normalizedPath);
+  const legacyProjectId = legacyProjectRoutes[normalizedPath];
+  const Page = legacyProjectId ? Projects : sectionRoutes[normalizedPath];
+  const isHome = normalizedPath === '';
+  const isPortfolioPath = isHome || Boolean(Page);
 
   useLayoutEffect(() => {
     const history = window.history;
@@ -36,77 +45,53 @@ const Portfolio = () => {
   }, []);
 
   useLayoutEffect(() => {
-    const targetId = legacyProjectRoutes[normalizedPath];
+    const targetId = legacyProjectId;
 
     if (targetId) {
       document.getElementById(targetId)?.scrollIntoView?.({ block: 'start' });
-    } else if (normalizedPath === '') {
+    } else if (isHome) {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
-  }, [normalizedPath]);
+  }, [isHome, legacyProjectId]);
 
-  if (!isPortfolioPath) {
-    return (
-      <>
-        <main className="App not-found-content">
-          <NotFound
-            title={(
-              <>
-                Sorry something went wrong
-                <span className="not-found-cursor" aria-hidden="true">_</span>
-              </>
-            )}
-            description={null}
-            detail={null}
-            titleAs="h1"
-            color="--dither-ink"
-            fill="gradient"
-            bloom="high"
-            depth={6}
-            cell={3}
-            actions={(
-              <p className="project-links">
-                <ButtonLink className="legacy-link" href="/">
-                  GO BACK
-                </ButtonLink>
-              </p>
-            )}
-            className="w-full py-0"
-          />
-        </main>
-      </>
+  const pageContent = isPortfolioPath
+    ? (isHome ? <Home /> : <Page />)
+    : (
+      <div className="not-found-content">
+        <h1>Sorry something went wrong</h1>
+        <p className="project-links">
+          <ButtonLink className="legacy-link" href="/">
+            GO BACK
+          </ButtonLink>
+        </p>
+      </div>
     );
-  }
 
   return (
-    <>
-      <div className="App">
-        <Home />
-        <main id="main">
-          <AboutMe />
-          <Projects />
-          <Contact />
-          <Footer />
-        </main>
-      </div>
-    </>
-  );
-};
-
-const App = () => (
-  <Router>
-    <>
+    <div className="App">
       <MeshGradient
         blobs={4}
         size={0.3}
         palette={['#0A0A0A', '#141414', '#141414', '#141414', '#141414']}
         matrix="bayer8"
         cell={2}
-        className="fixed inset-0 z-0"
+        className="page-background"
       />
-      <Portfolio />
-    </>
+      <Header />
+      <div className="page-content">
+        <main id="main">
+          {pageContent}
+          <Footer />
+        </main>
+      </div>
+    </div>
+  );
+};
+
+const App = () => (
+  <Router>
+    <Portfolio />
   </Router>
 );
 

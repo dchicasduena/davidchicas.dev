@@ -22,3 +22,15 @@ deploy to gh pages:
  credits: 
 - cursors: https://jeelh.itch.io/retro-cursor
 - dither engine: https://dithercn.dev/
+
+fonts
+- Helvetica Now Pro Display ExtraBlack
+- Neue Haas Grotesk Display Pro 95 Black
+
+colors
+- 0A0A0A
+- 141414
+- 7386D5
+- E9E9E9
+
+f58a07?
