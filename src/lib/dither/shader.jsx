@@ -489,6 +489,7 @@ export const DitherShader = ({
   field,
   colorField,
   uniforms = NO_UNIFORMS,
+  getUniforms,
   matrix = "bayer4",
   levels,
   cell,
@@ -541,22 +542,33 @@ export const DitherShader = ({
     paletteKey,
     speed,
     uniforms,
+    getUniforms,
   });
   const drawRef = useRef(null);
   useEffect(() => {
-    live.current = { levels: resolvedLevels, map, paletteKey, speed, uniforms };
+    live.current = {
+      levels: resolvedLevels,
+      map,
+      paletteKey,
+      speed,
+      uniforms,
+      getUniforms,
+    };
     drawRef.current = () => {
       const renderer = rendererRef.current;
       const { columns, rows } = sizeRef.current;
       if (!renderer || columns === 0 || rows === 0) {
         return;
       }
+      const dynamicUniforms = live.current.getUniforms?.();
       renderer.draw({
         columns,
         levels: live.current.levels,
         rows,
         time: timeRef.current,
-        uniforms: live.current.uniforms,
+        uniforms: dynamicUniforms
+          ? { ...live.current.uniforms, ...dynamicUniforms }
+          : live.current.uniforms,
       });
       markFrame(true);
     };

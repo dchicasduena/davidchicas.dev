@@ -76,8 +76,10 @@ const Portfolio = () => {
   return (
     <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
       <MeshGradient
-        blobs={6}
+        blobs={8}
         size={0.3}
+        interactive={isPortfolioPath}
+        clickRipple={isHome}
         palette={isHome ? HOME_BACKGROUND_PALETTE : PAGE_BACKGROUND_PALETTE}
         matrix="bayer8"
         cell={2}

@@ -37,6 +37,8 @@ test('renders the home page and navigation links to section pages', () => {
   expect(background.parentElement).toHaveClass('App');
   expect(background).not.toHaveClass('fixed');
   expect(background).toHaveAttribute('aria-hidden', 'true');
+  expect(background).toHaveAttribute('data-mouse-interactive', 'true');
+  expect(background).toHaveAttribute('data-click-ripple', 'true');
   expect(container.querySelector('.crt-screen-effects')).not.toBeInTheDocument();
 });
 
@@ -85,6 +87,10 @@ test.each([
 ])('renders only the %s section page', (path, heading) => {
   window.history.pushState({}, '', path);
   const { container } = render(<App />);
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-mouse-interactive', 'true');
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-click-ripple', 'false');
 
   if (path === '/contact') {
     expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
