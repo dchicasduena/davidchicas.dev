@@ -29,6 +29,24 @@ test('renders the home page and navigation links to section pages', () => {
   expect(container.querySelector('.crt-screen-effects')).not.toBeInTheDocument();
 });
 
+test('uses the accent color in the home background only', () => {
+  window.history.pushState({}, '', '/');
+  const home = render(<App />);
+  const homeBackground = home.container.querySelector('[data-dither-fallback] > div');
+
+  expect(homeBackground.style.backgroundColor).toBe('rgb(10, 10, 10)');
+  expect(homeBackground.style.backgroundImage).toContain('#141414');
+  expect(homeBackground.style.backgroundImage).toContain('var(--purple)');
+  expect(homeBackground.style.backgroundImage.match(/radial-gradient/g)).toHaveLength(6);
+
+  home.unmount();
+  window.history.pushState({}, '', '/about');
+  const about = render(<App />);
+  const aboutBackground = about.container.querySelector('[data-dither-fallback] > div');
+
+  expect(aboutBackground.style.backgroundImage).not.toContain('var(--purple)');
+});
+
 test('mobile menu button expands and collapses the section links', () => {
   render(<App />);
 

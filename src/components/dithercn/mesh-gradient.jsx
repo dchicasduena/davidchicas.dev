@@ -20,7 +20,7 @@ float field(vec2 uv, vec2 res, float t) {
   p += (warp - 0.5) * 0.35;
   float weights = 0.32;
   float tones = 0.0;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 6; i++) {
     float fi = float(i);
     if (fi < meshCount) {
       float sx = 0.045 * (1.0 + fi * 0.23);
@@ -40,7 +40,7 @@ float field(vec2 uv, vec2 res, float t) {
 `;
 
 const fallbackImage = (palette, blobs) => {
-  const spots = [[20, 25], [78, 30], [65, 80], [25, 75], [50, 50]];
+  const spots = [[20, 25], [78, 30], [65, 80], [25, 75], [50, 50], [85, 65]];
   return spots
     .slice(0, blobs)
     .map(([x, y], index) => {
@@ -57,7 +57,7 @@ export const MeshGradient = ({
   matrix = "blue-noise",
   ...props
 }) => {
-  const count = Math.min(5, Math.max(3, Math.round(blobs)));
+  const count = Math.min(6, Math.max(3, Math.round(blobs)));
 
   return (
     <DitherShader

@@ -43,6 +43,15 @@
   transform: translateX(-50%);
 }
 
+.page-background[data-state="fallback"] {
+  visibility: hidden;
+}
+
+.page-background:not([data-state="fallback"]) [data-dither-fallback] {
+  opacity: 0;
+  transition: none;
+}
+
 .social-links {
   display: flex;
   gap: 10px;
@@ -339,6 +348,7 @@
 }
 
 .introduction p:not(.eyebrow) {
+  width: min(100%, 620px);
   max-width: 620px;
   margin: 8px auto;
 }
@@ -690,11 +700,12 @@
 .not-found-content h1 {
   margin: 0;
   color: var(--text);
-  font-family: inherit;
-  font-size: var(--font-heading);
-  font-weight: 600;
+  font: inherit;
   letter-spacing: normal;
-  line-height: 1.65;
+}
+
+.not-found-content .project-links .legacy-link[data-slot="button"] {
+  font: inherit;
 }
 
 .not-found-content .project-links {
@@ -744,8 +755,8 @@
     flex-direction: column;
     align-items: center;
     row-gap: 0.08em;
-    width: fit-content;
-    font-size: clamp(32px, 10vw, 42px);
+    width: 100%;
+    font-size: clamp(22px, 9vw, 38px);
   }
 
   .introduction-name-group {
@@ -756,18 +767,21 @@
   }
 
   .introduction-role-group {
-    width: max-content;
+    width: 100%;
+    justify-items: center;
   }
 
   .introduction-role-reserve,
   .introduction-role-current {
-    width: max-content;
+    width: 100%;
     text-align: center;
     white-space: nowrap;
   }
 
   .introduction-role-current.scramble-text {
     display: block;
+    width: 100%;
+    white-space: nowrap;
   }
 
   .introduction-name {

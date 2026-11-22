@@ -60,10 +60,13 @@ it('rotates through the configured titles with their line breaks', () => {
 });
 
 it('renders the intro description as regular text', () => {
-  render(<Home />);
-  const description = screen.getByText(/Software developer in Newfoundland, Canada/);
+  const { container } = render(<Home />);
+  const description = container.querySelector('.intro-detail');
 
   expect(description.tagName).toBe('P');
   expect(description).toHaveClass('intro-detail');
   expect(description.querySelector('.project-number')).toBeNull();
+  expect(description).toHaveTextContent(
+    "based out of st. john's, newfoundland, i like creating cool websites and focusing on the little details. you can find more about me, my projects, and ways to get in touch here.",
+  );
 });

@@ -24,6 +24,19 @@ const sectionRoutes = {
   '/contact': Contact,
 };
 
+const HOME_BACKGROUND_PALETTE = [
+  '#0A0A0A',
+  '#141414',
+  'var(--purple)',
+];
+const PAGE_BACKGROUND_PALETTE = [
+  '#0A0A0A',
+  '#141414',
+  '#141414',
+  '#141414',
+  '#141414',
+];
+
 const Portfolio = () => {
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase();
@@ -63,9 +76,9 @@ const Portfolio = () => {
   return (
     <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
       <MeshGradient
-        blobs={4}
+        blobs={6}
         size={0.3}
-        palette={['#0A0A0A', '#141414', '#141414', '#141414', '#141414']}
+        palette={isHome ? HOME_BACKGROUND_PALETTE : PAGE_BACKGROUND_PALETTE}
         matrix="bayer8"
         cell={2}
         className="page-background"

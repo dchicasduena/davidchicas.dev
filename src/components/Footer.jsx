@@ -7,7 +7,7 @@ const ACCENT_PROPERTIES = ['--purple', '--primary', '--ring', '--dither-color-pu
 const FooterAccent = () => {
   const [color, setColor] = useState(() => {
     const currentColor = document.documentElement.style.getPropertyValue('--purple').trim();
-    return HEX_COLOR_PATTERN.test(currentColor) ? currentColor.toUpperCase() : '#7386D5';
+    return HEX_COLOR_PATTERN.test(currentColor) ? currentColor.toLowerCase() : '#7386d5';
   });
   const editorRef = useRef(null);
 
@@ -23,7 +23,7 @@ const FooterAccent = () => {
       return;
     }
 
-    const nextColor = input.toUpperCase();
+    const nextColor = input.toLowerCase();
     ACCENT_PROPERTIES.forEach((property) => {
       document.documentElement.style.setProperty(property, nextColor);
     });
@@ -104,6 +104,7 @@ const Footer = () => (
           rel="noopener noreferrer"
         >
           linkedin
+          <span className="footer-link-indicator" aria-hidden="true">↗</span>
         </ButtonLink>
         <ButtonLink className="legacy-link"
           href="https://github.com/dchicasduena"
@@ -111,6 +112,7 @@ const Footer = () => (
           rel="noopener noreferrer"
         >
           github
+          <span className="footer-link-indicator" aria-hidden="true">↗</span>
         </ButtonLink>
         <ButtonLink className="legacy-link"
           href="https://davidchicas.me/assets/resume.pdf"
@@ -118,6 +120,7 @@ const Footer = () => (
           rel="noopener noreferrer"
         >
           resume
+          <span className="footer-link-indicator" aria-hidden="true">↗</span>
         </ButtonLink>
       </nav>
       <FooterAccent />

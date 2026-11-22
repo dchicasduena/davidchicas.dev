@@ -45,8 +45,7 @@ const Home = () => {
         </span>
       </h1>
       <p className="intro-detail">
-        based out of st. john's, newfoundland. here are some of my
-        projects, some information about me, and a couple ways to get in touch
+        based out of st. john's, newfoundland, i like creating cool websites and focusing on the little details. you can find more about me, my projects, and ways to get in touch here.
       </p>
     </section>
   );
