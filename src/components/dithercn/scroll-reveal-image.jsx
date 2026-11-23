@@ -5,25 +5,8 @@ import { usePrefersReducedMotion } from '@/lib/dither/motion';
 
 const DITHER_END = 0.78;
 const CELL_SIZE = 2;
+const CHANNEL_LEVELS = 8;
 const clamp = (value) => Math.min(1, Math.max(0, value));
-
-const readCssColor = (root, property) => {
-  const sample = document.createElement('span');
-  sample.style.color = property.startsWith('--') ? `var(${property})` : property;
-  sample.style.position = 'absolute';
-  sample.style.visibility = 'hidden';
-  root.append(sample);
-  const color = getComputedStyle(sample).color;
-  sample.remove();
-  return color;
-};
-
-const colorChannels = (context, color) => {
-  context.clearRect(0, 0, 1, 1);
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  return context.getImageData(0, 0, 1, 1).data;
-};
 
 const ScrollRevealImage = ({
   src,
@@ -44,7 +27,6 @@ const ScrollRevealImage = ({
   const [painted, setPainted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [width, setWidth] = useState(0);
-  const [palette, setPalette] = useState(null);
   const [seen, setSeen] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -158,18 +140,6 @@ const ScrollRevealImage = ({
     };
   }, [scrollRoot, start, finish, image, seen]);
 
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) {
-      return;
-    }
-    setPalette([
-      readCssColor(root, '--dither-paper'),
-      readCssColor(root, 'color-mix(in oklch, var(--dither-ink) 42%, var(--dither-paper))'),
-      readCssColor(root, '--dither-ink'),
-    ]);
-  }, []);
-
   const revealProgress = prefersReducedMotion ? 1 : progress;
   const ditherProgress = clamp(revealProgress / DITHER_END);
   const photoProgress = end === 'photo'
@@ -181,7 +151,7 @@ const ScrollRevealImage = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     const loadedImage = imageRef.current;
-    if (!(canvas && loadedImage && width > 0 && palette)) {
+    if (!(canvas && loadedImage && width > 0)) {
       return;
     }
 
@@ -192,43 +162,30 @@ const ScrollRevealImage = ({
       const source = document.createElement('canvas');
       source.width = columns;
       source.height = rows;
-      const colorCanvas = document.createElement('canvas');
-      colorCanvas.width = 1;
-      colorCanvas.height = 1;
       const sourceContext = source.getContext('2d', { willReadFrequently: true });
-      const colorContext = colorCanvas.getContext('2d', { willReadFrequently: true });
       const context = canvas.getContext('2d');
-      if (!(sourceContext && colorContext && context)) {
+      if (!(sourceContext && context)) {
         throw new Error('Canvas 2D context is unavailable.');
       }
 
       sourceContext.imageSmoothingQuality = 'high';
       sourceContext.drawImage(loadedImage, 0, 0, columns, rows);
       const pixels = sourceContext.getImageData(0, 0, columns, rows);
-      const colors = palette.map((color) => colorChannels(colorContext, color));
       const output = context.createImageData(columns, rows);
 
       for (let y = 0; y < rows; y += 1) {
         for (let x = 0; x < columns; x += 1) {
           const offset = (y * columns + x) * 4;
-          const tone = (
-            0.2126 * pixels.data[offset]
-            + 0.7152 * pixels.data[offset + 1]
-            + 0.0722 * pixels.data[offset + 2]
-          ) / 255;
-          const scaledTone = tone * (colors.length - 1);
-          const lowerTone = Math.floor(scaledTone);
-          const nextTone = lowerTone + (
-            scaledTone - lowerTone > thresholdAt('blue-noise', x, y) ? 1 : 0
-          );
-          const color = colors[Math.min(colors.length - 1, nextTone)];
-          if (!color) {
-            continue;
+          const threshold = thresholdAt('blue-noise', x, y);
+          for (let channel = 0; channel < 3; channel += 1) {
+            const scaled = (pixels.data[offset + channel] / 255) * (CHANNEL_LEVELS - 1);
+            const lower = Math.floor(scaled);
+            const level = lower + (scaled - lower > threshold ? 1 : 0);
+            output.data[offset + channel] = Math.round(
+              (level / (CHANNEL_LEVELS - 1)) * 255,
+            );
           }
-          output.data[offset] = color[0];
-          output.data[offset + 1] = color[1];
-          output.data[offset + 2] = color[2];
-          output.data[offset + 3] = 255;
+          output.data[offset + 3] = pixels.data[offset + 3];
         }
       }
 
@@ -241,7 +198,7 @@ const ScrollRevealImage = ({
       console.error(`Unable to render blog image "${src}" with dithercn:`, error);
       setRenderError(true);
     }
-  }, [aspectRatio, factor, image, palette, src, width]);
+  }, [aspectRatio, factor, image, src, width]);
 
   const decorative = alt === '';
 

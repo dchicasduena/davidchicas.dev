@@ -51,7 +51,7 @@ const MarkdownLink = ({ node: _node, children, ...props }) => (
 );
 
 const MarkdownImage = ({ node: _node, alt, src, scrollRoot }) => (
-  <ScrollRevealImage src={src} alt={alt} scrollRoot={scrollRoot} />
+  <ScrollRevealImage src={src} alt={alt} scrollRoot={scrollRoot} end="dither" />
 );
 
 const Blog = ({ slug }) => {

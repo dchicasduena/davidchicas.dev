@@ -16,13 +16,13 @@ test('supports ending on fine dither or the original photo', () => {
   });
 
   const { container, rerender } = render(
-    <ScrollRevealImage src="/image.jpg" alt="Example image" end="dither" />,
+    <ScrollRevealImage src="/image.jpg" alt="Example image" />,
   );
   const reveal = container.querySelector('.blog-reveal-image');
   expect(reveal).toHaveAttribute('data-stage', 'fine');
   expect(container.querySelector('.blog-reveal-image-photo')).not.toBeInTheDocument();
 
-  rerender(<ScrollRevealImage src="/image.jpg" alt="Example image" />);
-  expect(reveal).toHaveAttribute('data-stage', 'photo');
+  rerender(<ScrollRevealImage src="/image.jpg" alt="Example image" end="photo" />);
+  expect(container.querySelector('.blog-reveal-image')).toHaveAttribute('data-stage', 'photo');
   expect(container.querySelector('.blog-reveal-image-photo')).toBeInTheDocument();
 });
