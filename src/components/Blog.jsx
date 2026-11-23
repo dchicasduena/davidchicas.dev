@@ -1,5 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonLink } from './ui/button';
+import DitherLoader from './dithercn/loader';
+import ScrollRevealImage from './dithercn/scroll-reveal-image';
 
 const ReactMarkdown = lazy(() => import('react-markdown'));
 
@@ -41,7 +43,19 @@ const formatDate = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('e
   timeZone: 'UTC',
 }).toLowerCase();
 
+const MarkdownLink = ({ node: _node, children, ...props }) => (
+  <a {...props}>
+    {children}
+    <sup className="blog-link-indicator" aria-hidden="true">↗</sup>
+  </a>
+);
+
+const MarkdownImage = ({ node: _node, alt, src, scrollRoot }) => (
+  <ScrollRevealImage src={src} alt={alt} scrollRoot={scrollRoot} />
+);
+
 const Blog = ({ slug }) => {
+  const postScrollRef = useRef(null);
   const [posts, setPosts] = useState(null);
   const [postsError, setPostsError] = useState('');
   const [postsRetry, setPostsRetry] = useState(0);
@@ -143,25 +157,39 @@ const Blog = ({ slug }) => {
     <section className="text-section blog-page">
       {slug ? (
         <div className="blog-article">
-          <nav className="section-links back-nav" aria-label="Blog article navigation">
-            <ButtonLink
-              className="legacy-link"
-              size="sm"
-              to="/blog"
-              viewTransition={false}
-            >
-              go back
-            </ButtonLink>
-          </nav>
-          {selectedPost && (
-            <header className="blog-article-header">
+          <header className="blog-article-header">
+            <nav className="section-links back-nav" aria-label="Blog article navigation">
+              <ButtonLink
+                className="legacy-link blog-back-link"
+                size="sm"
+                to="/blog"
+                viewTransition={false}
+                aria-label="go back to blog"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24px"
+                  width="24px"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M7.83,13l5.6,5.6L12,20L4,12l8-8l1.43,1.4L7.83,11H20v2H7.83Z" />
+                </svg>
+              </ButtonLink>
+            </nav>
+            {selectedPost && (
+              <>
               <h1 className="blog-article-title">{selectedPost.title}</h1>
               <time className="blog-post-date" dateTime={selectedPost.date}>
                 {formatDate(selectedPost.date)}
               </time>
-            </header>
-          )}
+              </>
+            )}
+          </header>
           <div
+            ref={postScrollRef}
             className="blog-scroll-region"
             role="region"
             aria-label={selectedPost ? `${selectedPost.title} content` : 'Blog post content'}
@@ -192,8 +220,19 @@ const Blog = ({ slug }) => {
             )}
             {!isContentLoading && !contentError && content && (
               <article className="blog-markdown">
-                <Suspense fallback={<p role="status">Rendering post...</p>}>
-                  <ReactMarkdown>{content}</ReactMarkdown>
+                <Suspense fallback={(
+                  <DitherLoader
+                    className="blog-render-loader"
+                    label="Rendering post"
+                    size="md"
+                    color="var(--purple)"
+                    bloom="high"
+                  />
+                )}>
+                  <ReactMarkdown components={{
+                    a: MarkdownLink,
+                    img: (props) => <MarkdownImage {...props} scrollRoot={postScrollRef} />,
+                  }}>{content}</ReactMarkdown>
                 </Suspense>
               </article>
             )}
