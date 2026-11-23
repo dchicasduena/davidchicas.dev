@@ -692,7 +692,6 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: var(--dither-paper);
 }
 
 .blog-reveal-image-canvas,

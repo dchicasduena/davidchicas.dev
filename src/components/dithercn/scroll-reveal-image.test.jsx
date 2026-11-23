@@ -26,3 +26,17 @@ test('supports ending on fine dither or the original photo', () => {
   expect(container.querySelector('.blog-reveal-image')).toHaveAttribute('data-stage', 'photo');
   expect(container.querySelector('.blog-reveal-image-photo')).toBeInTheDocument();
 });
+
+test('shows fine dither without scroll reveal when disabled', () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({
+    matches: false,
+    media: '(prefers-reduced-motion: reduce)',
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
+
+  const { container } = render(
+    <ScrollRevealImage src="/image.jpg" alt="Example image" />,
+  );
+  expect(container.querySelector('.blog-reveal-image')).toHaveAttribute('data-stage', 'fine');
+});

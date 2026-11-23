@@ -4,6 +4,7 @@ import { thresholdAt } from '@/lib/dither/matrices';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 
 const DITHER_END = 0.78;
+const SCROLL_REVEAL_ENABLED = false;
 const CELL_SIZE = 2;
 const CHANNEL_LEVELS = 8;
 const clamp = (value) => Math.min(1, Math.max(0, value));
@@ -98,12 +99,14 @@ const ScrollRevealImage = ({
       const { width: nextWidth } = root.getBoundingClientRect();
       setWidth(Math.round(nextWidth));
 
-      const scrollElement = scrollRoot?.current ?? null;
-      const viewportTop = scrollElement?.getBoundingClientRect().top ?? 0;
-      const viewportHeight = scrollElement?.clientHeight ?? window.innerHeight;
-      const top = root.getBoundingClientRect().top - viewportTop;
-      const span = (start - finish) * viewportHeight;
-      setProgress(span > 0 ? clamp((start * viewportHeight - top) / span) : 1);
+      if (SCROLL_REVEAL_ENABLED) {
+        const scrollElement = scrollRoot?.current ?? null;
+        const viewportTop = scrollElement?.getBoundingClientRect().top ?? 0;
+        const viewportHeight = scrollElement?.clientHeight ?? window.innerHeight;
+        const top = root.getBoundingClientRect().top - viewportTop;
+        const span = (start - finish) * viewportHeight;
+        setProgress(span > 0 ? clamp((start * viewportHeight - top) / span) : 1);
+      }
     };
 
     let frame = 0;
@@ -118,7 +121,7 @@ const ScrollRevealImage = ({
     };
 
     const scrollElement = scrollRoot?.current ?? null;
-    if (seen) {
+    if (seen && SCROLL_REVEAL_ENABLED) {
       (scrollElement ?? window).addEventListener('scroll', scheduleMeasure, { passive: true });
     }
     window.addEventListener('resize', scheduleMeasure);
@@ -129,7 +132,7 @@ const ScrollRevealImage = ({
     scheduleMeasure();
 
     return () => {
-      if (seen) {
+      if (seen && SCROLL_REVEAL_ENABLED) {
         (scrollElement ?? window).removeEventListener('scroll', scheduleMeasure);
       }
       window.removeEventListener('resize', scheduleMeasure);
@@ -140,7 +143,9 @@ const ScrollRevealImage = ({
     };
   }, [scrollRoot, start, finish, image, seen]);
 
-  const revealProgress = prefersReducedMotion ? 1 : progress;
+  const revealProgress = prefersReducedMotion
+    ? 1
+    : SCROLL_REVEAL_ENABLED ? progress : DITHER_END;
   const ditherProgress = clamp(revealProgress / DITHER_END);
   const photoProgress = end === 'photo'
     ? clamp((revealProgress - DITHER_END) / (1 - DITHER_END))

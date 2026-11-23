@@ -5,7 +5,6 @@ portfolio site with some info about me, my projects and contact information
 - add more projects
 - better seo
 - site as readme
-- add a writing page?
 
 built with react + vite
 
@@ -19,6 +18,9 @@ production build:
 
 deploy to gh pages:
 `npm run deploy`
+
+to enable dither reveal for images
+`SCROLL_REVEAL_ENABLED = true`
 
  credits: 
 - cursors: https://jeelh.itch.io/retro-cursor
