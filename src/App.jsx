@@ -8,6 +8,7 @@ import Home from './components/Home';
 import AboutMe from './components/AboutMe';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
+import Blog from './components/Blog';
 import CustomCursor from './components/CustomCursor';
 import NotFound from './components/dithercn/not-found';
 import { MeshGradient } from './components/dithercn/mesh-gradient';
@@ -24,6 +25,7 @@ const sectionRoutes = {
   '/about': AboutMe,
   '/projects': Projects,
   '/contact': Contact,
+  '/blog': Blog,
 };
 
 const HOME_BACKGROUND_PALETTE = [
@@ -43,7 +45,11 @@ const Portfolio = () => {
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase();
   const legacyProjectId = legacyProjectRoutes[normalizedPath];
-  const Page = legacyProjectId ? Projects : sectionRoutes[normalizedPath];
+  const isBlogRoute = normalizedPath === '/blog' || normalizedPath.startsWith('/blog/');
+  const Page = legacyProjectId ? Projects : sectionRoutes[normalizedPath] || (isBlogRoute ? Blog : null);
+  const blogSlug = normalizedPath.startsWith('/blog/')
+    ? normalizedPath.slice('/blog/'.length)
+    : undefined;
   const isHome = normalizedPath === '';
   const isProjectsPage = Page === Projects;
   const isPortfolioPath = isHome || Boolean(Page);
@@ -72,12 +78,12 @@ const Portfolio = () => {
   }, [isHome, legacyProjectId, normalizedPath]);
 
   const pageContent = isPortfolioPath
-    ? (isHome ? <Home /> : <Page />)
+    ? (isHome ? <Home /> : <Page slug={blogSlug} />)
     : <NotFound />;
 
   return (
     <>
-      <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
+      <div className={`App${isProjectsPage ? ' App--projects' : ''}${isBlogRoute ? ' App--blog' : ''}`}>
         <MeshGradient
           blobs={8}
           size={0.3}

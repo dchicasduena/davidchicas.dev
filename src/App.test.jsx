@@ -21,6 +21,7 @@ test('renders the home page and navigation links to section pages', () => {
   expect(screen.getByRole('link', { name: 'david chicas' })).toHaveAttribute('href', '/');
   expect(screen.getByRole('link', { name: /about/i })).toHaveAttribute('href', '/about');
   expect(screen.getByRole('link', { name: /projects/i })).toHaveAttribute('href', '/projects');
+  expect(screen.getByRole('link', { name: 'read' })).toHaveAttribute('href', '/blog');
   expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute('href', '/contact');
   expect(screen.getByRole('link', { name: 'david chicas' }))
     .toHaveAttribute('data-view-transition', 'false');
@@ -28,9 +29,11 @@ test('renders the home page and navigation links to section pages', () => {
     .toHaveAttribute('data-view-transition', 'false');
   expect(screen.getByRole('link', { name: /projects/i }))
     .toHaveAttribute('data-view-transition', 'false');
+  expect(screen.getByRole('link', { name: 'read' }))
+    .toHaveAttribute('data-view-transition', 'false');
   expect(screen.getByRole('link', { name: /contact/i }))
     .toHaveAttribute('data-view-transition', 'false');
-  for (const link of screen.getAllByRole('link', { name: /david chicas|about|projects|contact/i })) {
+  for (const link of screen.getAllByRole('link', { name: /david chicas|about|projects|read|contact/i })) {
     expect(link).toHaveAttribute('data-no-click-ripple', 'true');
   }
   expect(container.querySelector('[data-page-transition]'))
@@ -101,6 +104,7 @@ test('mobile menu button expands and collapses the section links', () => {
 test.each([
   ['/about', /^about me\.$/i],
   ['/projects', /^projects$/i],
+  ['/blog', /^log book\.$/i],
   ['/contact', /^contact$/i],
 ])('renders only the %s section page', (path, heading) => {
   window.history.pushState({}, '', path);
@@ -151,6 +155,9 @@ test.each([
   }
   if (path === '/projects') {
     expect(container.querySelector('.App')).toHaveClass('App--projects');
+  }
+  if (path === '/blog') {
+    expect(container.querySelector('.App')).toHaveClass('App--blog');
   }
 });
 

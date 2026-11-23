@@ -239,7 +239,7 @@ const NotFound = () => {
         <canvas ref={canvasRef} className="not-found-dither-canvas" />
       </div>
       <h1 id="not-found-title">sorry something went wrong</h1>
-      <nav className="section-links not-found-nav" aria-label="404 page navigation">
+      <nav className="section-links not-found-nav back-nav" aria-label="404 page navigation">
         <ButtonLink className="legacy-link" size="sm" to="/">
           go back
         </ButtonLink>

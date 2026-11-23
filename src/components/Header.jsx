@@ -91,6 +91,15 @@ const Header = () => {
           <ButtonLink
             className="legacy-link"
             size="sm"
+            to="/blog"
+            viewTransition={false}
+            data-no-click-ripple="true"
+          >
+            read
+          </ButtonLink>
+          <ButtonLink
+            className="legacy-link"
+            size="sm"
             to="/contact"
             viewTransition={false}
             data-no-click-ripple="true"
