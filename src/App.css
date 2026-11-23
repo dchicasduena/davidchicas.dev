@@ -146,18 +146,6 @@
   display: inline-block;
 }
 
-.home-link-key:nth-child(1) { --home-link-key-delay: 0ms; }
-.home-link-key:nth-child(2) { --home-link-key-delay: 30ms; }
-.home-link-key:nth-child(3) { --home-link-key-delay: 60ms; }
-.home-link-key:nth-child(4) { --home-link-key-delay: 90ms; }
-.home-link-key:nth-child(5) { --home-link-key-delay: 120ms; }
-.home-link-key:nth-child(6) { --home-link-key-delay: 150ms; }
-.home-link-key:nth-child(7) { --home-link-key-delay: 180ms; }
-.home-link-key:nth-child(8) { --home-link-key-delay: 210ms; }
-.home-link-key:nth-child(9) { --home-link-key-delay: 240ms; }
-.home-link-key:nth-child(10) { --home-link-key-delay: 270ms; }
-.home-link-key:nth-child(11) { --home-link-key-delay: 300ms; }
-
 @keyframes home-link-key-press {
   0%,
   100% {

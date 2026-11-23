@@ -1,14 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ButtonLink } from './ui/button';
+
+const createRandomizedKeyDelays = () => {
+  const delays = Array.from({ length: 11 }, (_, index) => index * 30);
+
+  for (let index = delays.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [delays[index], delays[randomIndex]] = [delays[randomIndex], delays[index]];
+  }
+
+  return delays;
+};
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const keyDelays = useMemo(createRandomizedKeyDelays, []);
 
   useEffect(() => {
     setIsMenuOpen(false);
   }, [pathname]);
+
+  let keyIndex = 0;
 
   return (
     <header className="masthead">
@@ -23,11 +37,23 @@ const Header = () => {
             aria-label="david chicas"
           >
             <span className="home-link-label" aria-hidden="true">
-              {Array.from('david chicas').map((character, index) => (
-                character === ' '
-                  ? ' '
-                  : <span className="home-link-key" key={index}>{character}</span>
-              ))}
+              {Array.from('david chicas').map((character, index) => {
+                if (character === ' ') {
+                  return ' ';
+                }
+
+                const delay = keyDelays[keyIndex];
+                keyIndex += 1;
+                return (
+                  <span
+                    className="home-link-key"
+                    key={index}
+                    style={{ '--home-link-key-delay': `${delay}ms` }}
+                  >
+                    {character}
+                  </span>
+                );
+              })}
             </span>
           </ButtonLink>
           <button
