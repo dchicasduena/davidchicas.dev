@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ButtonLink } from './ui/button';
-import { usePrefersReducedMotion } from '@/lib/dither/motion';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     setIsMenuOpen(false);
@@ -20,9 +18,17 @@ const Header = () => {
             className="home-link legacy-link"
             size="sm"
             to="/"
-            viewTransition={!prefersReducedMotion}
+            viewTransition={false}
+            data-no-click-ripple="true"
+            aria-label="david chicas"
           >
-            david chicas
+            <span className="home-link-label" aria-hidden="true">
+              {Array.from('david chicas').map((character, index) => (
+                character === ' '
+                  ? ' '
+                  : <span className="home-link-key" key={index}>{character}</span>
+              ))}
+            </span>
           </ButtonLink>
           <button
             className="menu-toggle"
@@ -42,7 +48,8 @@ const Header = () => {
             className="legacy-link"
             size="sm"
             to="/about"
-            viewTransition={!prefersReducedMotion}
+            viewTransition={false}
+            data-no-click-ripple="true"
           >
             about
           </ButtonLink>
@@ -50,7 +57,8 @@ const Header = () => {
             className="legacy-link"
             size="sm"
             to="/projects"
-            viewTransition={!prefersReducedMotion}
+            viewTransition={false}
+            data-no-click-ripple="true"
           >
             projects
           </ButtonLink>
@@ -58,7 +66,8 @@ const Header = () => {
             className="legacy-link"
             size="sm"
             to="/contact"
-            viewTransition={!prefersReducedMotion}
+            viewTransition={false}
+            data-no-click-ripple="true"
           >
             contact
           </ButtonLink>

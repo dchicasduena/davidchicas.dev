@@ -107,7 +107,7 @@ const fallbackImage = (palette, blobs) => {
 };
 
 export const MeshGradient = ({
-  blobs = 4,
+  blobs = 8,
   size = 0.6,
   palette = MESH_PALETTE,
   matrix = "blue-noise",
@@ -115,7 +115,7 @@ export const MeshGradient = ({
   clickRipple = false,
   ...props
 }) => {
-  const count = Math.min(8, Math.max(3, Math.round(blobs)));
+  const count = Math.min(8, Math.max(12, Math.round(blobs)));
   const ditherRef = useRef(null);
   const pointerRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
@@ -163,6 +163,13 @@ export const MeshGradient = ({
 
     const onPointerDown = (event) => {
       locate(event);
+      if (
+        event.target instanceof Element
+        && event.target.closest("[data-no-click-ripple]")
+      ) {
+        return;
+      }
+
       const pointer = pointerRef.current;
       if (!pointer.inside) {
         return;

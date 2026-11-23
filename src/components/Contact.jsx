@@ -5,12 +5,9 @@ const EMAIL_ADDRESS = 'contact@davidchicas.me';
 const COPY_FEEDBACK_DURATION = 1600;
 
 const ContactContent = () => {
-  const [scrambleRun, setScrambleRun] = useState(0);
-  const [isCopyHintVisible, setIsCopyHintVisible] = useState(false);
-  const [isCopyFeedbackVisible, setIsCopyFeedbackVisible] = useState(false);
+  const [isCopyControlActive, setIsCopyControlActive] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
   const copyStatusTimeoutRef = useRef(null);
-  const isCopyHintVisibleRef = useRef(false);
 
   useEffect(() => () => window.clearTimeout(copyStatusTimeoutRef.current), []);
 
@@ -19,28 +16,21 @@ const ContactContent = () => {
     copyStatusTimeoutRef.current = null;
   };
 
-  const showScramble = (event) => {
+  const activateCopyControl = (event) => {
     if (event.pointerType !== 'touch') {
-      isCopyHintVisibleRef.current = true;
-      clearCopyStatusTimeout();
-      setCopyStatus('');
-      setIsCopyFeedbackVisible(false);
-      setScrambleRun((run) => run + 1);
-      setIsCopyHintVisible(true);
+      setIsCopyControlActive(true);
     }
   };
 
-  const hideCopyHint = (event) => {
+  const deactivateCopyControl = (event) => {
     if (event.pointerType !== 'touch') {
-      isCopyHintVisibleRef.current = false;
-      setIsCopyHintVisible(false);
+      setIsCopyControlActive(false);
     }
   };
 
   const copyEmail = async () => {
     clearCopyStatusTimeout();
     setCopyStatus('');
-    setIsCopyFeedbackVisible(false);
     try {
       await navigator.clipboard.writeText(EMAIL_ADDRESS);
       setCopyStatus('copied');
@@ -49,24 +39,15 @@ const ContactContent = () => {
       setCopyStatus('error');
     }
 
-    setIsCopyFeedbackVisible(true);
     copyStatusTimeoutRef.current = window.setTimeout(() => {
-      setIsCopyFeedbackVisible(false);
-      if (isCopyHintVisibleRef.current) {
-        setCopyStatus('');
-      }
+      setCopyStatus('');
       copyStatusTimeoutRef.current = null;
     }, COPY_FEEDBACK_DURATION);
   };
 
-  const showKeyboardHint = (event) => {
+  const activateKeyboardCopyControl = (event) => {
     if (event.currentTarget.matches(':focus-visible')) {
-      isCopyHintVisibleRef.current = true;
-      clearCopyStatusTimeout();
-      setCopyStatus('');
-      setIsCopyFeedbackVisible(false);
-      setScrambleRun((run) => run + 1);
-      setIsCopyHintVisible(true);
+      setIsCopyControlActive(true);
     }
   };
 
@@ -81,25 +62,24 @@ const ContactContent = () => {
             type="button"
             aria-label={`Copy ${EMAIL_ADDRESS} to clipboard`}
             onClick={copyEmail}
-            onPointerEnter={showScramble}
-            onPointerLeave={hideCopyHint}
-            onFocus={showKeyboardHint}
-            onBlur={() => {
-              isCopyHintVisibleRef.current = false;
-              setIsCopyHintVisible(false);
-            }}
+            onPointerEnter={activateCopyControl}
+            onPointerLeave={deactivateCopyControl}
+            onFocus={activateKeyboardCopyControl}
+            onBlur={() => setIsCopyControlActive(false)}
           >
-            {scrambleRun > 0
-              ? <ScrambleText key={scrambleRun} caret="none">{EMAIL_ADDRESS}</ScrambleText>
-              : EMAIL_ADDRESS}
+            <ScrambleText caret="none">{EMAIL_ADDRESS}</ScrambleText>
           </button>
-          <span
+          <button
             className="contact-copy-feedback"
-            data-visible={isCopyHintVisible || isCopyFeedbackVisible}
+            type="button"
+            aria-label="Copy email address"
+            data-active={isCopyControlActive}
             data-copied={copyStatus === 'copied'}
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
+            onClick={copyEmail}
+            onPointerEnter={activateCopyControl}
+            onPointerLeave={deactivateCopyControl}
+            onFocus={() => setIsCopyControlActive(true)}
+            onBlur={() => setIsCopyControlActive(false)}
           >
             <span className="contact-copy-icon contact-copy-icon--copy" aria-hidden="true">
               <svg
@@ -125,11 +105,16 @@ const ContactContent = () => {
                 <path d="M9.55,18l-5.7-5.7l1.43-1.42l4.28,4.28l9.18-9.18L20.15,7.4L9.55,18Z" />
               </svg>
             </span>
-            <span className="contact-copy-status-text">
-              {copyStatus === 'copied'
-                ? 'Email copied to clipboard'
-                : copyStatus === 'error' ? 'Unable to copy email' : ''}
-            </span>
+          </button>
+          <span
+            className="contact-copy-status-text"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {copyStatus === 'copied'
+              ? 'Email copied to clipboard'
+              : copyStatus === 'error' ? 'Unable to copy email' : ''}
           </span>
         </div>
         <nav className="contact-social-links" aria-label="Social profiles">

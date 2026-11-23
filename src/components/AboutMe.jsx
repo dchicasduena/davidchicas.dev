@@ -1,25 +1,91 @@
 import React from 'react';
+import { Dialog } from '@base-ui/react/dialog';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
+import { DitherGlow } from './dithercn/dither-glow';
+
+const ABOUT_GLOW_PALETTE = [
+  'var(--night)',
+  'color-mix(in srgb, var(--purple) 35%, var(--night))',
+  'var(--purple)',
+];
 
 const AboutMe = () => {
   return (
-    <section id="about" className="text-section">
-      <h2 className="section-title">ABOUT</h2>
+    <section id="about" className="text-section about-page">
+      <h2 className="section-title about-title">
+        <span>about</span>{' '}
+        <span className="about-title-me">me</span>
+      </h2>
       <Card className="legacy-card">
         <CardContent className="legacy-card-content">
           <p className="legacy-paragraph">
-            <span className="project-number">&gt;</span>{' '}Currently working for <a className="inline-text-link" href="https://www.strongdata.ca/" target="_blank" rel="noopener noreferrer">Strong Data Automation</a>. I am interested
-            in frontend and backend development, multimedia programming, and user
+            currently working for{' '}
+            <a
+              className="inline-text-link"
+              href="https://www.strongdata.ca/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>strong data automation</strong>
+            </a> making scaling software better and waste management easier
+          </p>
+          <p className="legacy-paragraph">
+            interested in frontend design and backend development, multimedia programming, and user
             interface design
           </p>
           <p className="legacy-paragraph">
-            <Badge variant="ghost" className="legacy-badge">Known languages &amp; tools:</Badge>{' '}
-            React, Node.js, Express, HTML/CSS, JavaScript, Python, C, C++, Git,
-            MongoDB, SQL, Pandas, Plotly and .NET architecture
+            <Badge variant="ghost" className="legacy-badge">
+              <strong>languages &amp; tools:</strong>
+            </Badge>{' '}
+            react, node.js, express, html/css, javascript, python, c, c++, git,
+            mongodb, sql, pandas, plotly and .net architecture
           </p>
         </CardContent>
       </Card>
+      <Dialog.Root>
+        <div className="about-more">
+          <Dialog.Trigger className="about-more-trigger">outside work</Dialog.Trigger>
+        </div>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="about-dialog-backdrop" />
+          <Dialog.Popup className="about-dialog-popup">
+            <DitherGlow
+              position={[0.8, 0.5]}
+              radius={0.55}
+              intensity={0.9}
+              palette={ABOUT_GLOW_PALETTE}
+              matrix="bayer8"
+              interactive
+              className="absolute inset-0 z-0 about-dialog-glow"
+            />
+            <div className="about-dialog-content">
+              <Dialog.Title className="about-dialog-title">more about me</Dialog.Title>
+              <Dialog.Description className="about-dialog-description">
+                more info here
+              </Dialog.Description>
+              <Dialog.Close className="about-dialog-close" aria-label="close">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  height="24px"
+                  width="24px"
+                  fill="currentColor"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"
+                    stroke="currentColor"
+                    strokeLinejoin="round"
+                    strokeWidth="1"
+                  />
+                </svg>
+              </Dialog.Close>
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 };

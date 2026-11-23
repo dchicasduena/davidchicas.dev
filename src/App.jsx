@@ -10,6 +10,7 @@ import Projects from './components/Projects';
 import Contact from './components/Contact';
 import NotFound from './components/dithercn/not-found';
 import { MeshGradient } from './components/dithercn/mesh-gradient';
+import { DitherPageTransition } from './components/dithercn/page-transition';
 
 const legacyProjectRoutes = {
   '/tfmm': 'project-tfmm',
@@ -74,25 +75,28 @@ const Portfolio = () => {
     : <NotFound />;
 
   return (
-    <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
-      <MeshGradient
-        blobs={8}
-        size={0.3}
-        interactive={isPortfolioPath}
-        clickRipple={isHome}
-        palette={isHome ? HOME_BACKGROUND_PALETTE : PAGE_BACKGROUND_PALETTE}
-        matrix="bayer8"
-        cell={2}
-        className="page-background"
-      />
-      <Header />
-      <div className="page-content">
-        <main id="main">
-          {pageContent}
-          <Footer isContactPage={normalizedPath === '/contact'} />
-        </main>
+    <>
+      <div className={`App${isProjectsPage ? ' App--projects' : ''}`}>
+        <MeshGradient
+          blobs={8}
+          size={0.3}
+          interactive
+          clickRipple={isHome}
+          palette={isHome ? HOME_BACKGROUND_PALETTE : PAGE_BACKGROUND_PALETTE}
+          matrix="bayer8"
+          cell={2}
+          className="page-background"
+        />
+        <Header />
+        <div className="page-content">
+          <main id="main">
+            {pageContent}
+            <Footer isContactPage={normalizedPath === '/contact'} />
+          </main>
+        </div>
       </div>
-    </div>
+      <DitherPageTransition routeKey={normalizedPath} />
+    </>
   );
 };
 

@@ -238,12 +238,12 @@ const NotFound = () => {
         <span className="not-found-dither-fallback">404</span>
         <canvas ref={canvasRef} className="not-found-dither-canvas" />
       </div>
-      <h1 id="not-found-title">Sorry something went wrong</h1>
-      <p className="project-links">
-        <ButtonLink className="legacy-link" to="/">
-          GO BACK
+      <h1 id="not-found-title">sorry something went wrong</h1>
+      <nav className="section-links not-found-nav" aria-label="404 page navigation">
+        <ButtonLink className="legacy-link" size="sm" to="/">
+          go back
         </ButtonLink>
-      </p>
+      </nav>
     </section>
   );
 };

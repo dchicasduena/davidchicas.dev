@@ -12,6 +12,7 @@ vi.mock('react-router-dom', () => ({
 }));
 
 import App from './App';
+import { DitherPageTransition } from './components/dithercn/page-transition';
 
 test('renders the home page and navigation links to section pages', () => {
   const { container } = render(<App />);
@@ -22,13 +23,18 @@ test('renders the home page and navigation links to section pages', () => {
   expect(screen.getByRole('link', { name: /projects/i })).toHaveAttribute('href', '/projects');
   expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute('href', '/contact');
   expect(screen.getByRole('link', { name: 'david chicas' }))
-    .toHaveAttribute('data-view-transition', 'true');
+    .toHaveAttribute('data-view-transition', 'false');
   expect(screen.getByRole('link', { name: /about/i }))
-    .toHaveAttribute('data-view-transition', 'true');
+    .toHaveAttribute('data-view-transition', 'false');
   expect(screen.getByRole('link', { name: /projects/i }))
-    .toHaveAttribute('data-view-transition', 'true');
+    .toHaveAttribute('data-view-transition', 'false');
   expect(screen.getByRole('link', { name: /contact/i }))
-    .toHaveAttribute('data-view-transition', 'true');
+    .toHaveAttribute('data-view-transition', 'false');
+  for (const link of screen.getAllByRole('link', { name: /david chicas|about|projects|contact/i })) {
+    expect(link).toHaveAttribute('data-no-click-ripple', 'true');
+  }
+  expect(container.querySelector('[data-page-transition]'))
+    .toHaveAttribute('data-page-transition', 'idle');
   expect(screen.queryByRole('heading', { name: /^about$/i })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /projects/i })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: /contact/i })).not.toBeInTheDocument();
@@ -40,6 +46,18 @@ test('renders the home page and navigation links to section pages', () => {
   expect(background).toHaveAttribute('data-mouse-interactive', 'true');
   expect(background).toHaveAttribute('data-click-ripple', 'true');
   expect(container.querySelector('.crt-screen-effects')).not.toBeInTheDocument();
+});
+
+test('shows a dither overlay when the route changes', () => {
+  const { container, rerender } = render(<DitherPageTransition routeKey="/" />);
+
+  expect(container.querySelector('[data-page-transition]'))
+    .toHaveAttribute('data-page-transition', 'idle');
+
+  rerender(<DitherPageTransition routeKey="/about" />);
+
+  expect(container.querySelector('[data-page-transition]'))
+    .toHaveAttribute('data-page-transition', 'active');
 });
 
 test('uses the accent color in the home background only', () => {
@@ -81,7 +99,7 @@ test('mobile menu button expands and collapses the section links', () => {
 });
 
 test.each([
-  ['/about', /^about$/i],
+  ['/about', /^about me$/i],
   ['/projects', /^projects$/i],
   ['/contact', /^contact$/i],
 ])('renders only the %s section page', (path, heading) => {
@@ -136,39 +154,53 @@ test.each([
   }
 });
 
-test('finishes the email scramble after pointer leave and restarts on a later hover', () => {
-  window.history.pushState({}, '', '/contact');
+test('enables cursor interaction on the 404 background without click ripples', () => {
+  window.history.pushState({}, '', '/not-a-page');
   const { container } = render(<App />);
 
-  const email = container.querySelector('.contact-link');
+  expect(screen.getByRole('heading', { name: 'sorry something went wrong' }))
+    .toBeInTheDocument();
+  expect(container.querySelector('.not-found-dither')).toBeInTheDocument();
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-mouse-interactive', 'true');
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-click-ripple', 'false');
+});
+
+test('scrambles the email on page load but does not restart on hover', () => {
+  window.history.pushState({}, '', '/contact');
   vi.useFakeTimers();
   try {
-    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
-
-    const firstRun = container.querySelector('.contact-link .scramble-text');
-    expect(firstRun).toHaveAttribute('data-mode', 'glyphs');
-    expect(firstRun.querySelector('.scramble-caret')).not.toBeInTheDocument();
+    const { container } = render(<App />);
+    const email = container.querySelector('.contact-link');
     const feedback = container.querySelector('.contact-copy-feedback');
-    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback).toHaveAttribute('data-active', 'false');
+    expect(feedback).toHaveAttribute('data-copied', 'false');
     expect(feedback.querySelector('.contact-copy-icon--copy svg'))
       .toHaveAttribute('viewBox', '0 0 24 24');
 
-    fireEvent.pointerLeave(email, { pointerType: 'mouse' });
-    expect(firstRun).toBeInTheDocument();
-    expect(feedback).toHaveAttribute('data-visible', 'false');
-    act(() => vi.advanceTimersByTime(1500));
-    expect(container.querySelector('.scramble-final.is-hidden')).not.toBeInTheDocument();
+    const firstRun = container.querySelector('.contact-link .scramble-text');
+    expect(firstRun).toHaveAttribute('data-mode', 'glyphs');
+    expect(container.querySelector('.scramble-final.is-hidden')).toBeInTheDocument();
 
     fireEvent.pointerEnter(email, { pointerType: 'mouse' });
-    const nextRun = container.querySelector('.contact-link .scramble-text');
-    expect(nextRun).not.toBe(firstRun);
-    expect(nextRun.querySelector('.scramble-final.is-hidden')).toBeInTheDocument();
+    expect(feedback).toHaveAttribute('data-active', 'true');
+
+    act(() => vi.advanceTimersByTime(1500));
+    expect(container.querySelector('.scramble-final.is-hidden')).not.toBeInTheDocument();
+    expect(container.querySelector('.contact-link .scramble-text')).toBe(firstRun);
+
+    fireEvent.pointerLeave(email, { pointerType: 'mouse' });
+    expect(feedback).toHaveAttribute('data-active', 'false');
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+    expect(container.querySelector('.contact-link .scramble-text')).toBe(firstRun);
+    expect(container.querySelector('.scramble-final.is-hidden')).not.toBeInTheDocument();
   } finally {
     vi.useRealTimers();
   }
 });
 
-test('keeps the check after pointer leave until timeout, then hides it', async () => {
+test('copies from the glyph and returns to the hover-aware copy icon', async () => {
   window.history.pushState({}, '', '/contact');
   const writeText = vi.fn().mockResolvedValue();
   const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
@@ -183,6 +215,7 @@ test('keeps the check after pointer leave until timeout, then hides it', async (
     const email = screen.getByRole('button', {
       name: 'Copy contact@davidchicas.me to clipboard',
     });
+    const copyButton = screen.getByRole('button', { name: 'Copy email address' });
     fireEvent.pointerEnter(email, { pointerType: 'mouse' });
     fireEvent.click(email);
     await act(async () => Promise.resolve());
@@ -192,31 +225,37 @@ test('keeps the check after pointer leave until timeout, then hides it', async (
     expect(feedback).toHaveAttribute('data-copied', 'true');
     expect(feedback.querySelector('.contact-copy-icon--copied svg'))
       .toHaveAttribute('viewBox', '0 0 24 24');
-    expect(feedback.querySelector('.contact-copy-status-text'))
+    expect(container.querySelector('.contact-copy-status-text'))
       .toHaveTextContent('Email copied to clipboard');
 
     fireEvent.pointerLeave(email, { pointerType: 'mouse' });
     expect(feedback).toHaveAttribute('data-copied', 'true');
-    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback).toHaveAttribute('data-active', 'false');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1600);
     });
-    expect(feedback).toHaveAttribute('data-copied', 'true');
-    expect(feedback).toHaveAttribute('data-visible', 'false');
-
-    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
     expect(feedback).toHaveAttribute('data-copied', 'false');
-    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback).toHaveAttribute('data-active', 'false');
     expect(feedback.querySelector('.contact-copy-icon--copy svg'))
       .toHaveAttribute('viewBox', '0 0 24 24');
 
-    fireEvent.click(email);
+    fireEvent.pointerEnter(email, { pointerType: 'mouse' });
+    expect(feedback).toHaveAttribute('data-copied', 'false');
+    expect(feedback).toHaveAttribute('data-active', 'true');
+    expect(feedback.querySelector('.contact-copy-icon--copy svg'))
+      .toHaveAttribute('viewBox', '0 0 24 24');
+
+    fireEvent.pointerLeave(email, { pointerType: 'mouse' });
+    fireEvent.pointerEnter(copyButton, { pointerType: 'mouse' });
+    expect(copyButton).toHaveAttribute('data-active', 'true');
+    fireEvent.click(copyButton);
     await act(async () => Promise.resolve());
+    expect(writeText).toHaveBeenNthCalledWith(2, 'contact@davidchicas.me');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1600);
     });
     expect(feedback).toHaveAttribute('data-copied', 'false');
-    expect(feedback).toHaveAttribute('data-visible', 'true');
+    expect(feedback).toHaveAttribute('data-active', 'true');
   } finally {
     vi.useRealTimers();
     if (clipboardDescriptor) {
@@ -241,5 +280,22 @@ test('shows the original 404 styling with the dither effect for unknown routes',
 
   expect(screen.getByRole('heading', { name: /sorry something went wrong/i })).toBeInTheDocument();
   expect(document.querySelector('.not-found-dither-canvas')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /go back/i })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('navigation', { name: '404 page navigation' }))
+    .toHaveTextContent(/^go back$/);
+  expect(screen.getByRole('link', { name: 'go back' })).toHaveAttribute('href', '/');
+});
+
+test('opens the About dialog with placeholder content', () => {
+  window.history.pushState({}, '', '/about');
+  render(<App />);
+
+  fireEvent.click(screen.getByRole('button', { name: 'outside work' }));
+
+  const dialog = screen.getByRole('dialog', { name: 'more about me' });
+  expect(dialog).toHaveTextContent('more info here');
+  const glow = dialog.querySelector('.about-dialog-glow');
+  expect(glow).toHaveAttribute('data-mouse-interactive', 'true');
+  expect(glow).toHaveAttribute('data-click-ripple', 'false');
+  fireEvent.click(screen.getByRole('button', { name: 'close' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

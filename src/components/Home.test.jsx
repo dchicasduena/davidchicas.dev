@@ -67,6 +67,6 @@ it('renders the intro description as regular text', () => {
   expect(description).toHaveClass('intro-detail');
   expect(description.querySelector('.project-number')).toBeNull();
   expect(description).toHaveTextContent(
-    "based out of st. john's, newfoundland, i like creating cool websites and focusing on the little details",
+    "based out of st. john's, newfoundland, creating cool websites and focusing on the little details",
   );
 });

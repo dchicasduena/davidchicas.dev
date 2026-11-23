@@ -40,7 +40,7 @@ const Home = () => {
         </span>
       </h1>
       <p className="intro-detail">
-        based out of st. john's, newfoundland, i like creating cool websites and focusing on the little details
+        based out of st. john's, newfoundland, creating cool websites and focusing on the little details
       </p>
     </section>
   );
