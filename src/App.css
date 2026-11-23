@@ -532,7 +532,12 @@
 
 .legacy-paragraph {
   max-width: 690px;
-  margin: 0 0 10px;
+  margin: 0 0 16px;
+}
+
+.about-divider {
+  max-width: 690px;
+  margin-bottom: 24px;
 }
 
 .section-title,
@@ -553,7 +558,7 @@
 }
 
 .section-title.about-title {
-  margin-bottom: 0.35em;
+  margin-bottom: 0.25em;
   color: var(--purple);
   font-family: 'Inter', Arial, sans-serif;
   font-size: clamp(36px, 10vw, 144px);

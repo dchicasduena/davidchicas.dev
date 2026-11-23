@@ -154,6 +154,17 @@ test.each([
   }
 });
 
+test('places a dither divider between the About paragraphs and language list', () => {
+  window.history.pushState({}, '', '/about');
+  const { container } = render(<App />);
+  const paragraphs = container.querySelectorAll('.about-page .legacy-paragraph');
+  const divider = container.querySelector('.about-page [data-slot="divider"]');
+
+  expect(paragraphs).toHaveLength(3);
+  expect(paragraphs[1].nextElementSibling).toBe(divider);
+  expect(divider.nextElementSibling).toBe(paragraphs[2]);
+});
+
 test('enables cursor interaction on the 404 background without click ripples', () => {
   window.history.pushState({}, '', '/not-a-page');
   const { container } = render(<App />);

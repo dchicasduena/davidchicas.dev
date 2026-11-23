@@ -3,6 +3,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Badge } from './ui/badge';
 import { Card, CardContent } from './ui/card';
 import { DitherGlow } from './dithercn/dither-glow';
+import { Divider } from './dithercn/divider';
 
 const ABOUT_GLOW_PALETTE = [
   'var(--night)',
@@ -34,12 +35,19 @@ const AboutMe = () => {
             interested in frontend design and backend development, multimedia programming, and user
             interface design
           </p>
+          <Divider
+            className="about-divider"
+            thickness={2}
+            fade={0.2}
+            fill="solid"
+          />
           <p className="legacy-paragraph">
             <Badge variant="ghost" className="legacy-badge">
               <strong>languages &amp; tools:</strong>
             </Badge>{' '}
-            react, node.js, express, html/css, javascript, python, c, c++, git,
-            mongodb, sql, pandas, plotly and .net architecture
+            react, node.js, express, javascript, python, c, c++, c#,
+            java, ruby, git, mongodb, sql,
+            pandas, vite and .net architecture
           </p>
         </CardContent>
       </Card>
