@@ -8,6 +8,7 @@ import Home from './components/Home';
 import AboutMe from './components/AboutMe';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
+import CustomCursor from './components/CustomCursor';
 import NotFound from './components/dithercn/not-found';
 import { MeshGradient } from './components/dithercn/mesh-gradient';
 import { DitherPageTransition } from './components/dithercn/page-transition';
@@ -96,6 +97,7 @@ const Portfolio = () => {
         </div>
       </div>
       <DitherPageTransition routeKey={normalizedPath} />
+      <CustomCursor />
     </>
   );
 };

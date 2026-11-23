@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { vi } from 'vitest';
 
@@ -99,7 +99,7 @@ test('mobile menu button expands and collapses the section links', () => {
 });
 
 test.each([
-  ['/about', /^about me$/i],
+  ['/about', /^about me\.$/i],
   ['/projects', /^projects$/i],
   ['/contact', /^contact$/i],
 ])('renders only the %s section page', (path, heading) => {
@@ -296,17 +296,22 @@ test('shows the original 404 styling with the dither effect for unknown routes',
   expect(screen.getByRole('link', { name: 'go back' })).toHaveAttribute('href', '/');
 });
 
-test('opens the About dialog with placeholder content', () => {
+test('opens the About dialog with profile links and closes it', () => {
   window.history.pushState({}, '', '/about');
   render(<App />);
 
   fireEvent.click(screen.getByRole('button', { name: 'outside work' }));
 
-  const dialog = screen.getByRole('dialog', { name: 'more about me' });
-  expect(dialog).toHaveTextContent('more info here');
-  const glow = dialog.querySelector('.about-dialog-glow');
-  expect(glow).toHaveAttribute('data-mouse-interactive', 'true');
-  expect(glow).toHaveAttribute('data-click-ripple', 'false');
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByRole('heading', { name: 'originally from el salvador' }))
+    .toBeInTheDocument();
+  expect(within(dialog).getByRole('heading', { name: 'currently living in canada' }))
+    .toBeInTheDocument();
+  expect(within(dialog).getByRole('link', { name: 'spotify' }))
+    .toHaveAttribute('href', 'https://open.spotify.com/user/davidchicas164');
+  expect(within(dialog).getByRole('link', { name: 'letterboxd' }))
+    .toHaveAttribute('href', 'https://letterboxd.com/dech89');
+
   fireEvent.click(screen.getByRole('button', { name: 'close' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

@@ -1,0 +1,82 @@
+import { useLayoutEffect, useRef } from 'react';
+
+const TEXT_TARGET_SELECTOR = 'input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]:not([contenteditable="false"])';
+const INTERACTIVE_TARGET_SELECTOR = 'a[href], button:not([disabled]), [role="button"]';
+const CURSOR_EDGE_ZONE = 16;
+
+const CustomCursor = () => {
+  const cursorRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return undefined;
+    }
+
+    const root = document.documentElement;
+    const cursor = cursorRef.current;
+    if (!cursor) {
+      return undefined;
+    }
+
+    root.classList.add('has-custom-cursor');
+    const previousCursor = root.style.cursor;
+
+    const moveCursor = (event) => {
+      if (event.pointerType && event.pointerType !== 'mouse') {
+        return;
+      }
+
+      if (event.clientY >= window.innerHeight - CURSOR_EDGE_ZONE) {
+        root.classList.remove('has-custom-cursor');
+        root.style.cursor = 'auto';
+        cursor.dataset.visible = 'false';
+        return;
+      }
+
+      root.style.cursor = previousCursor;
+      root.classList.add('has-custom-cursor');
+
+      const target = event.target instanceof Element ? event.target : null;
+      const textTarget = target?.closest(TEXT_TARGET_SELECTOR);
+      const interactiveTarget = target?.closest(INTERACTIVE_TARGET_SELECTOR);
+      const mode = textTarget ? 'text' : interactiveTarget ? 'link' : 'normal';
+      const [hotspotX, hotspotY] = mode === 'text'
+        ? [6, 8]
+        : mode === 'link'
+          ? [2, 3]
+          : [2, 1];
+
+      cursor.dataset.mode = mode;
+      cursor.dataset.visible = 'true';
+      cursor.style.transform = `translate3d(${event.clientX - hotspotX}px, ${event.clientY - hotspotY}px, 0)`;
+    };
+
+    const hideCursor = () => {
+      cursor.dataset.visible = 'false';
+    };
+
+    window.addEventListener('pointermove', moveCursor, { passive: true });
+    window.addEventListener('blur', hideCursor);
+    root.addEventListener('pointerleave', hideCursor);
+
+    return () => {
+      window.removeEventListener('pointermove', moveCursor);
+      window.removeEventListener('blur', hideCursor);
+      root.removeEventListener('pointerleave', hideCursor);
+      root.classList.remove('has-custom-cursor');
+      root.style.cursor = previousCursor;
+    };
+  }, []);
+
+  return (
+    <span
+      ref={cursorRef}
+      className="custom-cursor"
+      data-mode="normal"
+      data-visible="false"
+      aria-hidden="true"
+    />
+  );
+};
+
+export default CustomCursor;

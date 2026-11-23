@@ -120,7 +120,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 1.5rem;
   scrollbar-width: none;
-  cursor: url('./assets/cursors/Normal Select Light.cur'), auto;
+  cursor: url('./assets/cursors/Normal Select Light.cur') 2 1, auto;
 }
 
 html::-webkit-scrollbar {

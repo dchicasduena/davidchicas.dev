@@ -16,7 +16,7 @@ const AboutMe = () => {
     <section id="about" className="text-section about-page">
       <h2 className="section-title about-title">
         <span>about</span>{' '}
-        <span className="about-title-me">me</span>
+        <span className="about-title-me">me.</span>
       </h2>
       <Card className="legacy-card">
         <CardContent className="legacy-card-content">
@@ -68,10 +68,32 @@ const AboutMe = () => {
               className="absolute inset-0 z-0 about-dialog-glow"
             />
             <div className="about-dialog-content">
-              <Dialog.Title className="about-dialog-title">more about me</Dialog.Title>
+              <Dialog.Title className="about-dialog-title">
+                originally from <span className="about-dialog-accent">el salvador</span>
+              </Dialog.Title>
+              <Dialog.Title className="about-dialog-title">
+                currently living in <span className="about-dialog-accent">canada</span>
+              </Dialog.Title>
+              <br />
               <Dialog.Description className="about-dialog-description">
                 more info here
               </Dialog.Description>
+              <nav className="about-dialog-social-links" aria-label="Social profiles">
+                <a
+                  href="https://open.spotify.com/user/davidchicas164"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  spotify <sup className="link-indicator" aria-hidden="true">↗</sup>
+                </a>
+                <a
+                  href="https://letterboxd.com/dech89"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  letterboxd <sup className="link-indicator" aria-hidden="true">↗</sup>
+                </a>
+              </nav>
               <Dialog.Close className="about-dialog-close" aria-label="close">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

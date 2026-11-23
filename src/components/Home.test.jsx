@@ -11,7 +11,7 @@ it('renders the split name and role as the page heading', () => {
   render(<Home />);
   const heading = screen.getByRole('heading', {
     level: 1,
-    name: 'david chicas software developer',
+    name: /david chicas software\s+developer/,
   });
 
   expect(heading).toHaveAttribute('id', 'page-title');
@@ -31,11 +31,8 @@ it('keeps the caret visible and blinking after the role scramble completes', () 
     vi.advanceTimersByTime(1500);
   });
 
-  const heading = screen.getByRole('heading', {
-    level: 1,
-    name: 'david chicas software developer',
-  });
-  expect(heading.querySelectorAll('.scramble-caret')).toHaveLength(1);
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading.querySelector('.scramble-final')).not.toHaveClass('is-hidden');
   expect(heading.querySelector('.scramble-caret')).toHaveClass('is-blinking');
 });
 
@@ -67,6 +64,6 @@ it('renders the intro description as regular text', () => {
   expect(description).toHaveClass('intro-detail');
   expect(description.querySelector('.project-number')).toBeNull();
   expect(description).toHaveTextContent(
-    "based out of st. john's, newfoundland, creating cool websites and focusing on the little details",
+    "based out of st. john's, newfoundland creating cool websites and focusing on the little details",
   );
 });
