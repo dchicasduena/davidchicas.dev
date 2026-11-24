@@ -36,6 +36,47 @@ test('lists external posts newest first with detail links', async () => {
   expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Newer note');
 });
 
+test('shows the dither loader while fetching the blog list', async () => {
+  let resolvePosts;
+  vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => {
+    resolvePosts = resolve;
+  })));
+  render(<MemoryRouter><Blog /></MemoryRouter>);
+
+  expect(screen.getByRole('heading', { name: 'log book.' })).toBeInTheDocument();
+  expect(await screen.findByRole('status', { name: 'Loading posts' }))
+    .toHaveClass('blog-list-loader');
+  expect(screen.queryByText('Loading posts...')).not.toBeInTheDocument();
+
+  resolvePosts(jsonResponse(posts));
+  expect(await screen.findByRole('link', { name: /newer note/i })).toBeInTheDocument();
+});
+
+test.each(['sd', 'example-post/sdf'])('shows the 404 page for unknown post paths: %s', async (slug) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(posts)));
+  render(<MemoryRouter><Blog slug={slug} /></MemoryRouter>);
+
+  expect(await screen.findByRole('heading', { name: 'sorry something went wrong' }))
+    .toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'try again' })).not.toBeInTheDocument();
+});
+
+test('shows the dither loader while checking whether a post exists', async () => {
+  let resolvePosts;
+  vi.stubGlobal('fetch', vi.fn(() => new Promise((resolve) => {
+    resolvePosts = resolve;
+  })));
+  render(<MemoryRouter><Blog slug="missing-post" /></MemoryRouter>);
+
+  expect(await screen.findByRole('status', { name: 'Loading post' }))
+    .toHaveClass('blog-post-loader');
+  expect(screen.queryByText('Loading posts...')).not.toBeInTheDocument();
+
+  resolvePosts(jsonResponse(posts));
+  expect(await screen.findByRole('heading', { name: 'sorry something went wrong' }))
+    .toBeInTheDocument();
+});
+
 test('loads and renders a selected Markdown post', async () => {
   vi.stubGlobal('fetch', vi.fn((url) => {
     if (url.endsWith('/index.json')) {
@@ -67,4 +108,29 @@ test('loads and renders a selected Markdown post', async () => {
   );
   expect(screen.getByRole('region', { name: 'Newer note content' }))
     .toHaveClass('blog-scroll-region');
+});
+
+test('shows the dither loader while fetching a selected post', async () => {
+  let resolvePost;
+  vi.stubGlobal('fetch', vi.fn((url) => {
+    if (url.endsWith('/index.json')) {
+      return Promise.resolve(jsonResponse(posts));
+    }
+
+    return new Promise((resolve) => {
+      resolvePost = resolve;
+    });
+  }));
+  render(<MemoryRouter><Blog slug="newer-note" /></MemoryRouter>);
+
+  expect(await screen.findByRole('heading', { name: 'Newer note' })).toBeInTheDocument();
+  expect(await screen.findByRole('status', { name: 'Loading post' }))
+    .toHaveClass('blog-post-loader');
+  expect(screen.queryByText('Loading post...')).not.toBeInTheDocument();
+
+  resolvePost({
+    ok: true,
+    text: async () => 'Post loaded.',
+  });
+  expect(await screen.findByText('Post loaded.')).toBeInTheDocument();
 });

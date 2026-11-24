@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { ButtonLink } from './ui/button';
 import DitherLoader from './dithercn/loader';
+import NotFound from './dithercn/not-found';
 import ScrollRevealImage from './dithercn/scroll-reveal-image';
 
 const ReactMarkdown = lazy(() => import('react-markdown'));
@@ -98,16 +99,9 @@ const Blog = ({ slug }) => {
   );
 
   useEffect(() => {
-    if (!slug || posts === null || postsError) {
+    if (!slug || posts === null || postsError || !selectedPost) {
       setContent('');
       setContentError('');
-      setIsContentLoading(false);
-      return undefined;
-    }
-
-    if (!selectedPost) {
-      setContent('');
-      setContentError('That post could not be found.');
       setIsContentLoading(false);
       return undefined;
     }
@@ -153,6 +147,10 @@ const Blog = ({ slug }) => {
     setContentRetry((retry) => retry + 1);
   };
 
+  if (slug && posts !== null && !postsError && !selectedPost) {
+    return <NotFound />;
+  }
+
   return (
     <section className="text-section blog-page">
       {slug ? (
@@ -197,7 +195,13 @@ const Blog = ({ slug }) => {
             key={slug}
           >
             {posts === null && !postsError && (
-              <p role="status">Loading posts...</p>
+              <DitherLoader
+                className="blog-post-loader"
+                label="Loading post"
+                size="md"
+                color="var(--purple)"
+                bloom="high"
+              />
             )}
             {postsError && (
               <p role="alert">{postsError}</p>
@@ -208,7 +212,13 @@ const Blog = ({ slug }) => {
               </button>
             )}
             {!postsError && isContentLoading && (
-              <p role="status">Loading post...</p>
+              <DitherLoader
+                className="blog-post-loader"
+                label="Loading post"
+                size="md"
+                color="var(--purple)"
+                bloom="high"
+              />
             )}
             {!postsError && contentError && selectedPost && (
               <p role="alert">{contentError}</p>
@@ -251,7 +261,13 @@ const Blog = ({ slug }) => {
             tabIndex={0}
           >
             {posts === null && !postsError && (
-              <p role="status">Loading posts...</p>
+              <DitherLoader
+                className="blog-list-loader"
+                label="Loading posts"
+                size="md"
+                color="var(--purple)"
+                bloom="high"
+              />
             )}
             {postsError && (
               <>

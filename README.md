@@ -22,6 +22,9 @@ deploy to gh pages:
 to enable dither reveal for images
 `SCROLL_REVEAL_ENABLED = true`
 
+to enable mpre about me section
+`SHOW_MORE_ABOUT_ME = true`
+
  credits: 
 - cursors: https://jeelh.itch.io/retro-cursor
 - dither engine: https://dithercn.dev/

@@ -590,6 +590,13 @@
   pointer-events: none;
 }
 
+.blog-post-loader,
+.blog-list-loader {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+}
+
 .blog-scroll-region {
   flex: 1;
   min-height: 0;
