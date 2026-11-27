@@ -10,7 +10,7 @@ const ABOUT_GLOW_PALETTE = [
   'color-mix(in srgb, var(--purple) 35%, var(--night))',
   'var(--purple)',
 ];
-const SHOW_MORE_ABOUT_ME = true;
+const SHOW_MORE_ABOUT_ME = false;
 
 const AboutMe = () => {
   return (

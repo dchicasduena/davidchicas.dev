@@ -103,7 +103,7 @@ test('mobile menu button expands and collapses the section links', () => {
 
 test.each([
   ['/about', /^about me\.$/i],
-  ['/projects', /^projects$/i],
+  ['/projects', /^my work\.$/i],
   ['/blog', /^log book\.$/i],
   ['/contact', /^contact$/i],
 ])('renders only the %s section page', (path, heading) => {
@@ -289,7 +289,7 @@ test('keeps legacy project URLs and shows their project entry', () => {
   render(<App />);
 
   expect(window.location.pathname).toBe('/cardBinder');
-  expect(screen.getByRole('heading', { name: /card binder/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /card binder/i })).toBeInTheDocument();
 });
 
 test('shows the original 404 styling with the dither effect for unknown routes', () => {
@@ -303,22 +303,10 @@ test('shows the original 404 styling with the dither effect for unknown routes',
   expect(screen.getByRole('link', { name: 'go back' })).toHaveAttribute('href', '/');
 });
 
-test('opens the About dialog with profile links and closes it', () => {
+test('hides the About dialog trigger when the visibility option is disabled', () => {
   window.history.pushState({}, '', '/about');
   render(<App />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'outside work' }));
-
-  const dialog = screen.getByRole('dialog');
-  expect(within(dialog).getByRole('heading', { name: 'originally from el salvador' }))
-    .toBeInTheDocument();
-  expect(within(dialog).getByRole('heading', { name: 'currently living in canada' }))
-    .toBeInTheDocument();
-  expect(within(dialog).getByRole('link', { name: 'spotify' }))
-    .toHaveAttribute('href', 'https://open.spotify.com/user/davidchicas164');
-  expect(within(dialog).getByRole('link', { name: 'letterboxd' }))
-    .toHaveAttribute('href', 'https://letterboxd.com/dech89');
-
-  fireEvent.click(screen.getByRole('button', { name: 'close' }));
+  expect(screen.queryByRole('button', { name: 'outside work' })).not.toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
