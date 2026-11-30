@@ -1098,13 +1098,6 @@
   outline: none;
 }
 
-.project-dialog-index {
-  color: var(--purple);
-  font-family: 'IBM Plex Mono', 'Inconsolata', monospace;
-  font-size: 0.72em;
-  line-height: 1.8;
-}
-
 .project-preview-name {
   grid-column: 1;
   align-self: stretch;
@@ -1187,12 +1180,6 @@ button.project-preview-link:focus-visible {
   outline: none;
 }
 
-.project-link-indicator {
-  color: var(--purple);
-  font-size: 0.8em;
-  vertical-align: super;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .project-preview-trigger:hover .project-preview-name,
   .project-preview-trigger:focus-visible .project-preview-name,
@@ -1241,58 +1228,107 @@ button.project-preview-link:focus-visible {
 }
 
 .project-dialog-content {
+  --project-dialog-section-gap: clamp(20px, 4vh, 36px);
+  --contact-email-font-size: clamp(18px, 2.2vw, 34px);
   display: flex;
   flex-direction: column;
-  gap: clamp(36px, 7vh, 72px);
+  gap: var(--project-dialog-section-gap);
   width: min(100%, 1120px);
   min-height: 100%;
   margin: 0 auto;
 }
 
-.project-dialog-header {
+.project-dialog-close {
+  margin-top: auto;
+}
+
+.project-dialog-overview {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid rgb(247 247 237 / 18%);
-  padding-bottom: 16px;
+  flex-direction: column;
+  gap: var(--project-dialog-section-gap);
 }
 
-.project-dialog-header p {
-  margin: 0;
+.project-dialog-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: clamp(200px, 32vh, 320px);
+  align-items: flex-end;
+  overflow: hidden;
+  padding: clamp(24px, 5vw, 64px);
+  background: #141414;
 }
 
-.project-dialog-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
-  align-items: end;
-  gap: clamp(24px, 6vw, 80px);
+.project-dialog-hero[data-has-image='true'] {
+  height: clamp(200px, 32vh, 320px);
+  min-height: 0;
+  padding: 0;
+}
+
+.project-dialog-hero[data-has-image='true']::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 48%));
+  content: '';
+  pointer-events: none;
+}
+
+.project-dialog-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .project-dialog-title {
   margin: 0;
   color: var(--text);
   font-family: 'Inter', Arial, sans-serif;
-  font-size: clamp(44px, 9.5vw, 112px);
+  font-size: clamp(40px, 7vw, 88px);
   font-weight: 900;
   letter-spacing: -0.065em;
   line-height: 0.95;
   overflow-wrap: anywhere;
+  text-shadow:
+    0 0 0.12em rgba(247, 247, 237, 0.42),
+    0 0 0.35em rgba(247, 247, 237, 0.48),
+    0 0 0.75em rgba(247, 247, 237, 0.24);
+}
+
+.project-dialog-hero[data-has-image='true'] .project-dialog-title {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 5vw, 64px);
+  bottom: clamp(24px, 5vw, 64px);
+  left: clamp(24px, 5vw, 64px);
+}
+
+.project-dialog-description-section {
+  padding: 0;
 }
 
 .project-dialog-description {
-  max-width: 480px;
+  max-width: none;
   margin: 0;
   font-size: clamp(17px, 2vw, 22px);
   line-height: 1.55;
 }
 
-.project-dialog-section {
+.project-dialog-meta {
   display: grid;
-  grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(24px, 6vw, 80px);
   border-top: 1px solid rgb(247 247 237 / 18%);
   padding-top: 18px;
+}
+
+.project-dialog-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .project-dialog-section-title {
@@ -1341,25 +1377,10 @@ button.project-preview-link:focus-visible {
   font-size: 0.68em;
 }
 
-.project-dialog-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(20px, 4vw, 44px);
-  border-top: 1px solid rgb(247 247 237 / 18%);
-  padding-top: 20px;
-}
-
-.project-dialog-links a {
-  color: #474747;
-  font-size: clamp(20px, 4vw, 36px);
-  line-height: 1.2;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.project-dialog-links a:hover,
-.project-dialog-links a:focus-visible {
-  color: var(--purple);
+.project-dialog-links.contact-social-links {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1849,10 +1870,11 @@ button.project-preview-link:focus-visible {
 
   .project-preview-trigger {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
   }
 
   .project-preview-trigger {
-    padding: clamp(12px, 2vw, 16px) 0 clamp(5px, 1.25vw, 7px);
+    padding: 12px 0 4px;
   }
 
   .project-preview-name {
@@ -1864,7 +1886,7 @@ button.project-preview-link:focus-visible {
     justify-content: flex-start;
     justify-self: stretch;
     max-width: none;
-    padding: 8px 0 8px;
+    padding: 4px 0;
     font-size: var(--font-link);
     text-align: left;
   }
@@ -1892,24 +1914,41 @@ button.project-preview-link:focus-visible {
   }
 
   .project-dialog-content {
-    gap: 36px;
+    --project-dialog-section-gap: clamp(16px, 2.5vh, 24px);
+    --contact-email-font-size: clamp(16px, 5vw, 27px);
   }
 
-  .project-dialog-intro,
-  .project-dialog-section {
+  .project-dialog-hero:not([data-has-image='true']) {
+    min-height: clamp(180px, 30vh, 260px);
+  }
+
+  .project-dialog-hero[data-has-image='true'] {
+    height: clamp(180px, 30vh, 260px);
+  }
+
+  .project-dialog-hero[data-has-image='true'] .project-dialog-title {
+    right: 20px;
+    bottom: 20px;
+    left: 20px;
+  }
+
+  .project-dialog-meta {
     grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
   }
 
-  .project-dialog-intro {
-    gap: 16px;
-  }
-
-  .project-dialog-title {
-    font-size: clamp(44px, 14vw, 76px);
+  .project-dialog-links.contact-social-links {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .project-dialog-section {
     gap: 12px;
+  }
+
+  .project-dialog-title {
+    font-size: clamp(44px, 14vw, 76px);
   }
 
   .about-title-me {

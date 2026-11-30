@@ -21,7 +21,23 @@ it('puts the projects in a keyboard-accessible scroll region', () => {
   expect(within(firstProject).getByRole('button', { name: /view project/ })
     .querySelector('sup')).toBeNull();
   fireEvent.click(projectPreview);
-  expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+  const dialog = screen.getByRole('dialog');
+  const hero = dialog.querySelector('.project-dialog-hero');
+  const description = dialog.querySelector('.project-dialog-description-section');
+  const meta = dialog.querySelector('.project-dialog-meta');
+  const links = within(meta).getByRole('navigation', { name: 'thirty five mm links' });
+
+  expect(dialog).not.toHaveTextContent(/project 01/i);
+  expect(hero).toHaveAttribute('data-has-image', 'true');
+  expect(hero.querySelector('.project-dialog-hero-image')).toBeInTheDocument();
+  expect(description.compareDocumentPosition(meta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(meta).getByRole('region', { name: 'Project technologies' })).toBeInTheDocument();
+  expect(links).toHaveClass('contact-social-links');
+  const projectLinks = within(links).getAllByRole('link');
+  expect(projectLinks[0]).toHaveTextContent('source code');
+  expect(projectLinks[0]).toHaveAttribute('href', 'https://github.com/dchicasduena/thirty-five-mm');
+  expect(projectLinks[1]).toHaveTextContent('visit site');
 });
 
 it('opens project details with the overview, technologies, and links', () => {
@@ -31,13 +47,18 @@ it('opens project details with the overview, technologies, and links', () => {
   fireEvent.click(within(genrifyRow).getByRole('button', { name: /view project/ }));
 
   const dialog = screen.getByRole('dialog');
+  expect(dialog.querySelector('.project-dialog-hero'))
+    .toHaveAttribute('data-has-image', 'true');
   expect(within(dialog).getByRole('heading', { name: /Genrify/i })).toBeInTheDocument();
   expect(dialog).toHaveTextContent('turns genre and sub-genre selections into Spotify playlists');
   const technologyList = within(dialog).getByRole('region', { name: 'Project technologies' });
   expect(within(technologyList).getByText('spotify API')).toBeInTheDocument();
+  const projectLinks = within(dialog).getByRole('navigation', { name: 'genrify links' });
+  expect(within(projectLinks).getAllByRole('link')[0]).toHaveTextContent('source code');
   const appLink = within(dialog).getByRole('link', { name: /open the app/ });
   expect(appLink).toHaveAttribute('href', 'https://genrify-app.herokuapp.com');
   expect(appLink.querySelector('sup')).toBeInTheDocument();
+  expect(appLink.closest('.project-dialog-links')).toHaveClass('contact-social-links');
 
   fireEvent.click(within(dialog).getByRole('button', { name: /Close genrify details/i }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -40,3 +40,19 @@ test('shows fine dither without scroll reveal when disabled', () => {
   );
   expect(container.querySelector('.blog-reveal-image')).toHaveAttribute('data-stage', 'fine');
 });
+
+test('supports cover-cropped dither images with high bloom', () => {
+  const { container } = render(
+    <ScrollRevealImage
+      src="/image.jpg"
+      className="project-dialog-hero-image"
+      fit="cover"
+      bloom="high"
+    />,
+  );
+  const image = container.querySelector('.project-dialog-hero-image');
+  const canvas = container.querySelector('.blog-reveal-image-canvas');
+
+  expect(image.style.aspectRatio).toBe('auto');
+  expect(canvas.style.filter).toContain('drop-shadow');
+});

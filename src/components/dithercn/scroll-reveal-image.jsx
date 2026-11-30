@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ditherMaskStyle } from '@/lib/dither/pattern';
 import { thresholdAt } from '@/lib/dither/matrices';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
+import { bloomStyle } from '@/lib/dither/style';
 
 const DITHER_END = 0.78;
 const SCROLL_REVEAL_ENABLED = false;
@@ -18,6 +19,9 @@ const ScrollRevealImage = ({
   finish = 0.1,
   coarsest = 16,
   ratio,
+  className = '',
+  fit = 'contain',
+  bloom = 'off',
 }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -28,6 +32,7 @@ const ScrollRevealImage = ({
   const [painted, setPainted] = useState(false);
   const [progress, setProgress] = useState(0);
   const [width, setWidth] = useState(0);
+  const [height, setHeight] = useState(0);
   const [seen, setSeen] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -76,7 +81,7 @@ const ScrollRevealImage = ({
     };
     nextImage.onerror = () => {
       if (!cancelled) {
-        console.error(`Unable to load blog image: ${src}`);
+        console.error(`Unable to load dithered image: ${src}`);
         setImageError(true);
       }
     };
@@ -96,8 +101,9 @@ const ScrollRevealImage = ({
     }
 
     const measure = () => {
-      const { width: nextWidth } = root.getBoundingClientRect();
+      const { width: nextWidth, height: nextHeight } = root.getBoundingClientRect();
       setWidth(Math.round(nextWidth));
+      setHeight(Math.round(nextHeight));
 
       if (SCROLL_REVEAL_ENABLED) {
         const scrollElement = scrollRoot?.current ?? null;
@@ -156,14 +162,17 @@ const ScrollRevealImage = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     const loadedImage = imageRef.current;
-    if (!(canvas && loadedImage && width > 0)) {
+    if (!(canvas && loadedImage && width > 0 && (fit !== 'cover' || height > 0))) {
       return;
     }
 
     try {
-      const height = Math.max(1, Math.round(width / aspectRatio));
+      const outputHeight = Math.max(
+        1,
+        Math.round(fit === 'cover' ? height : width / aspectRatio),
+      );
       const columns = Math.max(1, Math.ceil(width / (CELL_SIZE * factor)));
-      const rows = Math.max(1, Math.ceil(height / (CELL_SIZE * factor)));
+      const rows = Math.max(1, Math.ceil(outputHeight / (CELL_SIZE * factor)));
       const source = document.createElement('canvas');
       source.width = columns;
       source.height = rows;
@@ -174,7 +183,31 @@ const ScrollRevealImage = ({
       }
 
       sourceContext.imageSmoothingQuality = 'high';
-      sourceContext.drawImage(loadedImage, 0, 0, columns, rows);
+      if (fit === 'cover') {
+        const sourceRatio = loadedImage.naturalWidth / loadedImage.naturalHeight;
+        const targetRatio = width / outputHeight;
+        const sourceWidth = sourceRatio > targetRatio
+          ? loadedImage.naturalHeight * targetRatio
+          : loadedImage.naturalWidth;
+        const sourceHeight = sourceRatio > targetRatio
+          ? loadedImage.naturalHeight
+          : loadedImage.naturalWidth / targetRatio;
+        const sourceX = (loadedImage.naturalWidth - sourceWidth) / 2;
+        const sourceY = (loadedImage.naturalHeight - sourceHeight) / 2;
+        sourceContext.drawImage(
+          loadedImage,
+          sourceX,
+          sourceY,
+          sourceWidth,
+          sourceHeight,
+          0,
+          0,
+          columns,
+          rows,
+        );
+      } else {
+        sourceContext.drawImage(loadedImage, 0, 0, columns, rows);
+      }
       const pixels = sourceContext.getImageData(0, 0, columns, rows);
       const output = context.createImageData(columns, rows);
 
@@ -200,17 +233,17 @@ const ScrollRevealImage = ({
       setRenderError(false);
       setPainted(true);
     } catch (error) {
-      console.error(`Unable to render blog image "${src}" with dithercn:`, error);
+      console.error(`Unable to render image "${src}" with dithercn:`, error);
       setRenderError(true);
     }
-  }, [aspectRatio, factor, image, src, width]);
+  }, [aspectRatio, factor, fit, height, image, src, width]);
 
   const decorative = alt === '';
 
   return (
     <span
       ref={rootRef}
-      className="blog-reveal-image"
+      className={`blog-reveal-image ${className}`.trim()}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : alt}
       aria-hidden={decorative ? true : undefined}
@@ -219,13 +252,14 @@ const ScrollRevealImage = ({
       data-stage={imageError || renderError || (end === 'photo' && photoProgress >= 1)
         ? 'photo'
         : ditherProgress >= 1 ? 'fine' : 'coarse'}
-      style={{ aspectRatio }}
+      style={{ aspectRatio: fit === 'cover' ? 'auto' : aspectRatio }}
     >
       {!imageError && !renderError && (
         <canvas
           ref={canvasRef}
           className="blog-reveal-image-canvas"
           aria-hidden="true"
+          style={bloomStyle('var(--text)', bloom)}
         />
       )}
       {(imageError || renderError || (end === 'photo' && photoProgress > 0)) && (
