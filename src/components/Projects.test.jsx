@@ -1,7 +1,33 @@
 import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import Projects from './Projects';
+
+it('preloads each unique project image with anonymous CORS', () => {
+  const requestedImages = [];
+  class PreloadedImage {
+    set src(value) {
+      requestedImages.push({
+        src: value,
+        crossOrigin: this.crossOrigin,
+        decoding: this.decoding,
+      });
+    }
+  }
+  vi.stubGlobal('Image', PreloadedImage);
+
+  try {
+    render(<Projects />);
+
+    expect(requestedImages).toEqual([{
+      src: 'https://dchicasduena.github.io/thirty-five-mm/assets/pictures/image-edited-06.jpg',
+      crossOrigin: 'anonymous',
+      decoding: 'async',
+    }]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 it('puts the projects in a keyboard-accessible scroll region', () => {
   render(<Projects />);

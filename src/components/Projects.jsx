@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import ScrollRevealImage from './dithercn/scroll-reveal-image';
 
@@ -205,23 +205,41 @@ const ProjectDetails = ({ project }) => (
   </Dialog.Root>
 );
 
-const Projects = () => (
-  <section id="projects" className="text-section projects-page">
-    <h1 className="section-title about-title projects-title" id="projects-heading">
-      <span className="projects-title-line">my</span>{' '}
-      <span className="projects-title-line">work.</span>
-    </h1>
-    <div
-      className="project-list"
-      role="region"
-      aria-labelledby="projects-heading"
-      tabIndex={0}
-    >
-      {projects.map((project) => (
-        <ProjectDetails key={project.id} project={project} />
-      ))}
-    </div>
-  </section>
-);
+const Projects = () => {
+  useEffect(() => {
+    const imageSources = new Set(
+      projects.flatMap(({ heroImage, images }) => [
+        heroImage,
+        ...images.map(({ src }) => src),
+      ]).filter(Boolean),
+    );
+
+    imageSources.forEach((src) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.decoding = 'async';
+      image.src = src;
+    });
+  }, []);
+
+  return (
+    <section id="projects" className="text-section projects-page">
+      <h1 className="section-title about-title projects-title" id="projects-heading">
+        <span className="projects-title-line">my</span>{' '}
+        <span className="projects-title-line">work.</span>
+      </h1>
+      <div
+        className="project-list"
+        role="region"
+        aria-labelledby="projects-heading"
+        tabIndex={0}
+      >
+        {projects.map((project) => (
+          <ProjectDetails key={project.id} project={project} />
+        ))}
+      </div>
+    </section>
+  );
+};
 
 export default Projects;

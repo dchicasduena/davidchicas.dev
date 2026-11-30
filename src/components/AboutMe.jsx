@@ -7,8 +7,8 @@ import { Divider } from './dithercn/divider';
 
 const ABOUT_GLOW_PALETTE = [
   'var(--night)',
-  'color-mix(in srgb, var(--purple) 35%, var(--night))',
-  'var(--purple)',
+  'color-mix(in srgb, var(--dither-color-grey, oklch(0.6 0 0)) 35%, var(--night))',
+  'grey',
 ];
 const SHOW_MORE_ABOUT_ME = false;
 

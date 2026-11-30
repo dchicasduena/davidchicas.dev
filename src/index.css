@@ -105,9 +105,9 @@
   --night: #141414;
   --text: #F7F7ED;
   --purple: #7386d5;
-  --font-heading: 24px;
+  --font-heading: 22px;
   --font-copy: 22px;
-  --font-link: 20px;
+  --font-link: 22px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
