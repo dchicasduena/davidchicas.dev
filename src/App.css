@@ -82,17 +82,54 @@
     height: 32px;
     pointer-events: none;
     opacity: 0;
-    background: url('./assets/cursors/Normal Select Light.cur') no-repeat;
     transform: translate3d(-100px, -100px, 0);
     will-change: transform;
   }
 
-  .custom-cursor[data-mode='link'] {
+  .custom-cursor::before,
+  .custom-cursor::after {
+    position: absolute;
+    content: '';
+    pointer-events: none;
+  }
+
+  .custom-cursor::before {
+    inset: 0;
+    background: url('./assets/cursors/Normal Select Light.cur') no-repeat;
+  }
+
+  .custom-cursor[data-mode='link']::before {
     background-image: url('./assets/cursors/Alternate Select Light.cur');
   }
 
-  .custom-cursor[data-mode='text'] {
+  .custom-cursor[data-mode='text']::before {
     background-image: url('./assets/cursors/Text Select Light.cur');
+  }
+
+  .custom-cursor::after {
+    top: 50%;
+    left: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .custom-cursor[data-mode='accent']::before {
+    opacity: 0;
+  }
+
+  .custom-cursor[data-mode='accent']::after {
+    content: '.';
+    color: var(--purple);
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: var(--project-dialog-title-font-size);
+    font-weight: 900;
+    letter-spacing: -0.065em;
+    line-height: 0.95;
+    text-shadow:
+      0 0 0.12em rgba(247, 247, 237, 0.42),
+      0 0 0.35em rgba(247, 247, 237, 0.48),
+      0 0 0.75em rgba(247, 247, 237, 0.24);
+    opacity: 1;
   }
 
   .custom-cursor[data-visible='true'] {
@@ -1215,6 +1252,7 @@ button.project-preview-link:focus-visible {
   height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
   padding: clamp(20px, 5vw, 64px);
   background: var(--night);
   color: var(--text);
@@ -1222,14 +1260,36 @@ button.project-preview-link:focus-visible {
   transition: transform 320ms var(--ease-drawer);
 }
 
+.project-dialog-popup::-webkit-scrollbar {
+  display: none;
+}
+
 .project-dialog-popup[data-starting-style],
 .project-dialog-popup[data-ending-style] {
   transform: translateY(100%);
 }
 
+.project-dialog-dither-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: clip;
+  contain: paint;
+  pointer-events: none;
+}
+
+.project-dialog-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .project-dialog-content {
   --project-dialog-section-gap: clamp(20px, 4vh, 36px);
   --contact-email-font-size: clamp(18px, 2.2vw, 34px);
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--project-dialog-section-gap);
@@ -1262,8 +1322,8 @@ button.project-preview-link:focus-visible {
 .project-dialog-hero[data-has-image='true'] {
   height: clamp(200px, 32vh, 320px);
   min-height: 0;
+  overflow: visible;
   padding: 0;
-  clip-path: inset(0);
 }
 
 .project-dialog-hero[data-has-image='true']::after {
@@ -1295,7 +1355,7 @@ button.project-preview-link:focus-visible {
   margin: 0;
   color: var(--text);
   font-family: 'Inter', Arial, sans-serif;
-  font-size: clamp(40px, 7vw, 88px);
+  font-size: var(--project-dialog-title-font-size);
   font-weight: 900;
   letter-spacing: -0.065em;
   line-height: 0.95;
@@ -1312,6 +1372,13 @@ button.project-preview-link:focus-visible {
   right: clamp(24px, 5vw, 64px);
   bottom: clamp(24px, 5vw, 64px);
   left: clamp(24px, 5vw, 64px);
+}
+
+.project-dialog-title-text {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  transition: none;
 }
 
 .project-dialog-description-section {
@@ -1398,6 +1465,10 @@ button.project-preview-link:focus-visible {
   .project-preview-link,
   .project-dialog-backdrop,
   .project-dialog-links a {
+    transition: none;
+  }
+
+  .project-dialog-title-text {
     transition: none;
   }
 
@@ -1829,6 +1900,10 @@ button.project-preview-link:focus-visible {
 }
 
 @media (max-width: 597px) {
+  :root {
+    --project-dialog-title-font-size: clamp(44px, 14vw, 76px);
+  }
+
   .masthead {
     line-height: 1.1;
   }
@@ -1955,10 +2030,6 @@ button.project-preview-link:focus-visible {
 
   .project-dialog-section {
     gap: 12px;
-  }
-
-  .project-dialog-title {
-    font-size: clamp(44px, 14vw, 76px);
   }
 
   .about-title-me {
@@ -2131,6 +2202,7 @@ button.project-preview-link:focus-visible {
     padding: 16px 0;
   }
 }
+
 
 @media (max-width: 597px) and (prefers-reduced-motion: reduce) {
   .masthead .section-links,

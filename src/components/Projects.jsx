@@ -1,8 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import ScrollRevealImage from './dithercn/scroll-reveal-image';
+import { MeshGradient } from './dithercn/mesh-gradient';
+import { usePrefersReducedMotion } from '@/lib/dither/motion';
 
 const PROJECT_HERO_IMAGE = 'https://dchicasduena.github.io/thirty-five-mm/assets/pictures/image-edited-06.jpg';
+const PROJECT_DIALOG_PALETTE = [
+  '#0A0A0A',
+  '#141414',
+  '#141414',
+  '#141414',
+  '#141414',
+];
 
 const projects = [
   {
@@ -82,6 +91,230 @@ const ProjectPreviewArrow = () => (
   <span aria-hidden="true">↗</span>
 );
 
+const PROJECT_TITLE_OVERFLOW = 16;
+const PROJECT_TITLE_SPRING = { mass: 1, stiffness: 100, damping: 10 };
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const advanceSpring = (position, velocity, force, delta) => {
+  const { mass, stiffness, damping } = PROJECT_TITLE_SPRING;
+  const acceleration = (force - position * stiffness - velocity * damping) / mass;
+  const nextVelocity = velocity + acceleration * delta;
+
+  return {
+    position: position + nextVelocity * delta,
+    velocity: nextVelocity,
+    acceleration,
+  };
+};
+
+const ProjectHero = ({ project }) => {
+  const heroRef = useRef(null);
+  const titleRef = useRef(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    const title = titleRef.current;
+    if (!hero || !title || !project.heroImage || prefersReducedMotion) {
+      return undefined;
+    }
+
+    let x = 0;
+    let y = 0;
+    let velocityX = 0;
+    let velocityY = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerActive = false;
+    let heroWidth = 0;
+    let heroHeight = 0;
+    let titleWidth = 0;
+    let titleHeight = 0;
+    let titleLeft = 0;
+    let titleTop = 0;
+    let minX = 0;
+    let maxX = 0;
+    let minY = 0;
+    let maxY = 0;
+    let lastDirectionX = 0;
+    let lastDirectionY = -1;
+    let previousFrameTime = null;
+    let animationFrame = null;
+
+    const renderPosition = () => {
+      title.style.transform = `translate3d(${x}px, ${y}px, 0px)`;
+    };
+
+    const animatePosition = (time) => {
+      animationFrame = null;
+      const delta =
+        previousFrameTime === null
+          ? 1 / 60
+          : Math.min(Math.max((time - previousFrameTime) / 1000, 0), 1 / 30);
+      previousFrameTime = time;
+
+      let directionX = lastDirectionX;
+      let directionY = lastDirectionY;
+      let influence = 0;
+
+      if (pointerActive) {
+        const titleCenterX = titleLeft + x + titleWidth / 2;
+        const titleCenterY = titleTop + y + titleHeight / 2;
+        const awayX = titleCenterX - pointerX;
+        const awayY = titleCenterY - pointerY;
+        const distance = Math.hypot(awayX, awayY);
+
+        influence = 1 - clamp(distance / Math.hypot(heroWidth, heroHeight), 0, 1);
+        if (distance > 0.5) {
+          directionX = lastDirectionX = awayX / distance;
+          directionY = lastDirectionY = awayY / distance;
+        }
+      }
+
+      const maxOffsetX = directionX < 0 ? -minX : maxX;
+      const maxOffsetY = directionY < 0 ? -minY : maxY;
+      const forceX =
+        PROJECT_TITLE_SPRING.stiffness * directionX * influence * maxOffsetX;
+      const forceY =
+        PROJECT_TITLE_SPRING.stiffness * directionY * influence * maxOffsetY;
+      const nextX = advanceSpring(x, velocityX, forceX, delta);
+      const nextY = advanceSpring(y, velocityY, forceY, delta);
+      const clampedX = clamp(nextX.position, minX, maxX);
+      const clampedY = clamp(nextY.position, minY, maxY);
+      const blockedX = clampedX !== nextX.position;
+      const blockedY = clampedY !== nextY.position;
+      const accelerationX =
+        blockedX &&
+        ((clampedX === minX && nextX.acceleration < 0) ||
+          (clampedX === maxX && nextX.acceleration > 0))
+          ? 0
+          : nextX.acceleration;
+      const accelerationY =
+        blockedY &&
+        ((clampedY === minY && nextY.acceleration < 0) ||
+          (clampedY === maxY && nextY.acceleration > 0))
+          ? 0
+          : nextY.acceleration;
+
+      x = clampedX;
+      y = clampedY;
+      velocityX = blockedX ? 0 : nextX.velocity;
+      velocityY = blockedY ? 0 : nextY.velocity;
+      renderPosition();
+
+      if (
+        Math.abs(velocityX) < 0.1 &&
+        Math.abs(velocityY) < 0.1 &&
+        Math.abs(accelerationX) < 0.1 &&
+        Math.abs(accelerationY) < 0.1
+      ) {
+        velocityX = 0;
+        velocityY = 0;
+        previousFrameTime = null;
+        renderPosition();
+        return;
+      }
+
+      animationFrame = window.requestAnimationFrame(animatePosition);
+    };
+
+    const schedulePosition = () => {
+      if (animationFrame === null) {
+        animationFrame = window.requestAnimationFrame(animatePosition);
+      }
+    };
+
+    const resetPosition = () => {
+      pointerActive = false;
+      schedulePosition();
+    };
+
+    const onPointerMove = (event) => {
+      if (event.pointerType !== 'mouse') {
+        return;
+      }
+
+      const heroBounds = hero.getBoundingClientRect();
+      const titleBounds = title.getBoundingClientRect();
+      const titleContainerBounds = title.parentElement.getBoundingClientRect();
+      heroWidth = hero.clientWidth || heroBounds.width;
+      heroHeight = hero.clientHeight || heroBounds.height;
+      const scaleX = hero.clientWidth ? heroBounds.width / hero.clientWidth : 1;
+      const scaleY = hero.clientHeight ? heroBounds.height / hero.clientHeight : 1;
+      titleWidth = title.offsetWidth || titleBounds.width / scaleX;
+      titleHeight = title.offsetHeight || titleBounds.height / scaleY;
+
+      if (!heroBounds.width || !heroBounds.height || !titleWidth || !titleHeight) {
+        return;
+      }
+
+      titleLeft = (titleContainerBounds.left - heroBounds.left) / scaleX + title.offsetLeft;
+      titleTop = (titleContainerBounds.top - heroBounds.top) / scaleY + title.offsetTop;
+      minX = -PROJECT_TITLE_OVERFLOW - titleLeft;
+      maxX = Math.max(minX, heroWidth + PROJECT_TITLE_OVERFLOW - titleLeft - titleWidth);
+      minY = -PROJECT_TITLE_OVERFLOW - titleTop;
+      maxY = Math.max(minY, heroHeight + PROJECT_TITLE_OVERFLOW - titleTop - titleHeight);
+
+      pointerX = clamp((event.clientX - heroBounds.left) / scaleX, 0, heroWidth);
+      pointerY = clamp((event.clientY - heroBounds.top) / scaleY, 0, heroHeight);
+      pointerActive = true;
+      schedulePosition();
+    };
+
+    hero.addEventListener('pointermove', onPointerMove, { passive: true });
+    hero.addEventListener('pointerleave', resetPosition);
+    window.addEventListener('blur', resetPosition);
+
+    return () => {
+      hero.removeEventListener('pointermove', onPointerMove);
+      hero.removeEventListener('pointerleave', resetPosition);
+      window.removeEventListener('blur', resetPosition);
+      if (animationFrame !== null) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+      title.style.transform = '';
+    };
+  }, [prefersReducedMotion, project.heroImage]);
+
+  return (
+    <section
+      ref={heroRef}
+      className="project-dialog-hero"
+      data-has-image={Boolean(project.heroImage)}
+    >
+      {project.heroImage && (
+        <ScrollRevealImage
+          className="project-dialog-hero-image"
+          src={project.heroImage}
+          end="dither"
+          fit="cover"
+          bloom="high"
+        />
+      )}
+      <Dialog.Title className="project-dialog-title">
+        <span ref={titleRef} className="project-dialog-title-text">
+          {project.name}
+        </span>
+      </Dialog.Title>
+    </section>
+  );
+};
+
+const ProjectDialogDither = () => (
+  <div className="project-dialog-dither-layer" aria-hidden="true">
+    <MeshGradient
+      blobs={2}
+      size={0.5}
+      interactive
+      palette={PROJECT_DIALOG_PALETTE}
+      matrix="bayer8"
+      cell={2}
+      className="project-dialog-mesh"
+    />
+  </div>
+);
+
 const ProjectDetails = ({ project }) => (
   <Dialog.Root>
     <article className="project-entry" id={`project-${project.id}`}>
@@ -113,23 +346,10 @@ const ProjectDetails = ({ project }) => (
     <Dialog.Portal>
       <Dialog.Backdrop className="project-dialog-backdrop" />
       <Dialog.Popup className="project-dialog-popup">
+        <ProjectDialogDither />
         <div className="project-dialog-content">
           <div className="project-dialog-overview">
-            <section
-              className="project-dialog-hero"
-              data-has-image={Boolean(project.heroImage)}
-            >
-              {project.heroImage && (
-                <ScrollRevealImage
-                  className="project-dialog-hero-image"
-                  src={project.heroImage}
-                  end="dither"
-                  fit="cover"
-                  bloom="high"
-                />
-              )}
-              <Dialog.Title className="project-dialog-title">{project.name}</Dialog.Title>
-            </section>
+            <ProjectHero project={project} />
 
             <section className="project-dialog-description-section">
               <Dialog.Description className="project-dialog-description">

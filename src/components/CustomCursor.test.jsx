@@ -110,3 +110,33 @@ test('switches cursor art for links and editable text fields', () => {
   expect(cursor).toHaveAttribute('data-visible', 'true');
   expect(cursor.style.transform).toBe('translate3d(394px, 292px, 0)');
 });
+
+test('uses a filled accent cursor over project hero images', () => {
+  mockFinePointer();
+  const { container } = render(
+    <>
+      <CustomCursor />
+      <section className="project-dialog-hero" data-has-image="true">
+        <span data-testid="project-hero-image">image</span>
+      </section>
+      <span data-testid="outside-hero">outside</span>
+    </>,
+  );
+  const cursor = container.querySelector('.custom-cursor');
+
+  fireEvent.pointerMove(screen.getByTestId('project-hero-image'), {
+    clientX: 400,
+    clientY: 300,
+    pointerType: 'mouse',
+  });
+  expect(cursor).toHaveAttribute('data-mode', 'accent');
+  expect(cursor).toHaveAttribute('data-visible', 'true');
+  expect(cursor.style.transform).toBe('translate3d(384px, 284px, 0)');
+
+  fireEvent.pointerMove(screen.getByTestId('outside-hero'), {
+    clientX: 400,
+    clientY: 300,
+    pointerType: 'mouse',
+  });
+  expect(cursor).toHaveAttribute('data-mode', 'normal');
+});

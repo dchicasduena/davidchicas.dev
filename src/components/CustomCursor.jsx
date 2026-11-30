@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 
 const TEXT_TARGET_SELECTOR = 'input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]:not([contenteditable="false"])';
 const INTERACTIVE_TARGET_SELECTOR = 'a[href], button:not([disabled]), [role="button"]';
+const ACCENT_CURSOR_TARGET_SELECTOR = '.project-dialog-hero[data-has-image="true"]';
 const CURSOR_EDGE_ZONE = 16;
 
 const CustomCursor = () => {
@@ -26,7 +27,10 @@ const CustomCursor = () => {
         return;
       }
 
-      if (event.clientY >= window.innerHeight - CURSOR_EDGE_ZONE) {
+      const target = event.target instanceof Element ? event.target : null;
+      const accentTarget = target?.closest(ACCENT_CURSOR_TARGET_SELECTOR);
+
+      if (event.clientY >= window.innerHeight - CURSOR_EDGE_ZONE && !accentTarget) {
         root.classList.remove('has-custom-cursor');
         root.style.cursor = 'auto';
         cursor.dataset.visible = 'false';
@@ -36,15 +40,22 @@ const CustomCursor = () => {
       root.style.cursor = previousCursor;
       root.classList.add('has-custom-cursor');
 
-      const target = event.target instanceof Element ? event.target : null;
       const textTarget = target?.closest(TEXT_TARGET_SELECTOR);
       const interactiveTarget = target?.closest(INTERACTIVE_TARGET_SELECTOR);
-      const mode = textTarget ? 'text' : interactiveTarget ? 'link' : 'normal';
+      const mode = accentTarget
+        ? 'accent'
+        : textTarget
+          ? 'text'
+          : interactiveTarget
+            ? 'link'
+            : 'normal';
       const [hotspotX, hotspotY] = mode === 'text'
         ? [6, 8]
         : mode === 'link'
           ? [2, 3]
-          : [2, 1];
+          : mode === 'accent'
+            ? [16, 16]
+            : [2, 1];
 
       cursor.dataset.mode = mode;
       cursor.dataset.visible = 'true';
