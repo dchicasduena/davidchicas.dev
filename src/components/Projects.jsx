@@ -4,7 +4,6 @@ import ScrollRevealImage from './dithercn/scroll-reveal-image';
 import { MeshGradient } from './dithercn/mesh-gradient';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 
-const PROJECT_HERO_IMAGE = 'https://dchicasduena.github.io/thirty-five-mm/assets/pictures/image-edited-06.jpg';
 const PROJECT_DIALOG_PALETTE = [
   '#0A0A0A',
   '#141414',
@@ -19,7 +18,7 @@ const projects = [
     name: 'thirty five mm',
     description: 'photography portfolio centered on images shot on 35mm film',
     overview: 'thirty Five mm is a small photography portfolio for sharing images I shot mostly on 35mm film. The site was also a place to practice building and presenting work for the web.',
-    heroImage: PROJECT_HERO_IMAGE,
+    heroImage: '/images/projects/tfmm/hero.jpg',
     site: 'https://dchicasduena.github.io/thirty-five-mm/',
     technologies: ['bootstrap', 'html', 'css', 'github pages'],
     images: [],
@@ -33,7 +32,7 @@ const projects = [
     name: 'genrify',
     description: 'generate spotify playlists from music genres and sub-genres',
     overview: 'Genrify turns genre and sub-genre selections into Spotify playlists. It was built as a full-stack project around the Spotify API, with an MVC structure and MongoDB-backed data.',
-    heroImage: PROJECT_HERO_IMAGE,
+    heroImage: '/images/projects/genrify/hero.jpg',
     site: 'https://genrify-app.herokuapp.com',
     technologies: ['spotify API', 'node.js', 'mongodb', 'bootstrap', 'mvc'],
     images: [],
@@ -47,7 +46,7 @@ const projects = [
     name: 'automata',
     description: 'discord bot built for the memorial university computer science society',
     overview: "Automata is a Discord bot created for the Memorial University Computer Science Society, using Discord's API and built with Python and Docker.",
-    heroImage: PROJECT_HERO_IMAGE,
+    heroImage: '/images/projects/automata/hero.jpg',
     technologies: ['discord API', 'python', 'docker'],
     images: [],
     links: [
@@ -59,7 +58,7 @@ const projects = [
     name: 'sandwich repository',
     description: 'small recipe site for collecting and revisiting favorites',
     overview: 'Sandwich Repository is a personal collection of recipes designed to make it simple to keep and revisit them. The site is built with Jekyll and hosted on GitHub Pages.',
-    heroImage: PROJECT_HERO_IMAGE,
+    heroImage: '/images/projects/sandwich/hero.jpg',
     site: 'https://dchicasduena.github.io/sandwich-repository/',
     technologies: ['jekyll', 'github pages'],
     images: [],
@@ -72,7 +71,7 @@ const projects = [
     name: 'card binder',
     description: 'pokémon tcg binder builder, now retired because its card api is no longer available',
     overview: 'Card Binder was a React app for searching Pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. It has been deprecated because its card API is no longer available.',
-    heroImage: PROJECT_HERO_IMAGE,
+    heroImage: '/images/projects/cardbinder/hero.jpg',
     site: 'https://card-binder.netlify.app/',
     technologies: ['react', 'pokémon tcg API'],
     images: [],
@@ -371,7 +370,6 @@ const ProjectDetails = ({ project }) => (
 
           <div className="project-dialog-meta">
             <section className="project-dialog-section" aria-label="Project technologies">
-              <h3 className="project-dialog-section-title">built with</h3>
               <ul className="project-dialog-technologies">
                 {project.technologies.map((technology) => (
                   <li key={technology}>{technology}</li>

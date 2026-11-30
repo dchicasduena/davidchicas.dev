@@ -1408,14 +1408,6 @@ button.project-preview-link:focus-visible {
   gap: 12px;
 }
 
-.project-dialog-section-title {
-  margin: 0;
-  color: #474747;
-  font-size: 0.7em;
-  font-weight: 400;
-  text-transform: uppercase;
-}
-
 .project-dialog-technologies {
   display: flex;
   flex-wrap: wrap;
@@ -1426,7 +1418,9 @@ button.project-preview-link:focus-visible {
 }
 
 .project-dialog-technologies li {
-  border: 1px solid rgb(247 247 237 / 24%);
+  background-color: transparent;
+  border: 1px solid #474747;
+  border-radius: 999px;
   padding: 4px 10px;
   color: var(--text);
   font-size: 0.72em;

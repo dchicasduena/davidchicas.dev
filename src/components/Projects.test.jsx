@@ -19,11 +19,33 @@ it('preloads each unique project image with anonymous CORS', () => {
   try {
     render(<Projects />);
 
-    expect(requestedImages).toEqual([{
-      src: 'https://dchicasduena.github.io/thirty-five-mm/assets/pictures/image-edited-06.jpg',
-      crossOrigin: 'anonymous',
-      decoding: 'async',
-    }]);
+    expect(requestedImages).toEqual([
+      {
+        src: '/images/projects/tfmm/hero.jpg',
+        crossOrigin: 'anonymous',
+        decoding: 'async',
+      },
+      {
+        src: '/images/projects/genrify/hero.jpg',
+        crossOrigin: 'anonymous',
+        decoding: 'async',
+      },
+      {
+        src: '/images/projects/automata/hero.jpg',
+        crossOrigin: 'anonymous',
+        decoding: 'async',
+      },
+      {
+        src: '/images/projects/sandwich/hero.jpg',
+        crossOrigin: 'anonymous',
+        decoding: 'async',
+      },
+      {
+        src: '/images/projects/cardbinder/hero.jpg',
+        crossOrigin: 'anonymous',
+        decoding: 'async',
+      },
+    ]);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -83,6 +105,7 @@ it('opens project details with the overview, technologies, and links', () => {
   expect(within(dialog).getByRole('heading', { name: /Genrify/i })).toBeInTheDocument();
   expect(dialog).toHaveTextContent('turns genre and sub-genre selections into Spotify playlists');
   const technologyList = within(dialog).getByRole('region', { name: 'Project technologies' });
+  expect(technologyList).not.toHaveTextContent(/built with/i);
   expect(within(technologyList).getByText('spotify API')).toBeInTheDocument();
   const projectLinks = within(dialog).getByRole('navigation', { name: 'genrify links' });
   expect(within(projectLinks).getAllByRole('link')[0]).toHaveTextContent('source code');
