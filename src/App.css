@@ -762,6 +762,7 @@
   .blog-reveal-image-canvas {
     transition: none;
   }
+
 }
 
 .blog-retry {
@@ -1411,20 +1412,24 @@ button.project-preview-link:focus-visible {
 .project-dialog-technologies {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  width: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .project-dialog-technologies li {
-  background-color: transparent;
-  border: 1px solid #474747;
-  border-radius: 999px;
-  padding: 4px 10px;
-  color: var(--text);
-  font-size: 0.72em;
-  line-height: 1.5;
+  display: block;
+  color: #474747;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.project-dialog-technologies li:not(:last-child)::after {
+  padding-inline: 0.45em;
+  color: #474747;
+  content: '·';
 }
 
 .project-image-gallery {

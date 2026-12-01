@@ -1,57 +1,72 @@
 import React from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import Projects from './Projects';
 
-it('preloads each unique project image with anonymous CORS', () => {
-  const requestedImages = [];
-  class PreloadedImage {
-    set src(value) {
-      requestedImages.push({
-        src: value,
-        crossOrigin: this.crossOrigin,
-        decoding: this.decoding,
-      });
-    }
-  }
-  vi.stubGlobal('Image', PreloadedImage);
-
-  try {
-    render(<Projects />);
-
-    expect(requestedImages).toEqual([
-      {
-        src: '/images/projects/tfmm/hero.jpg',
-        crossOrigin: 'anonymous',
-        decoding: 'async',
-      },
-      {
-        src: '/images/projects/genrify/hero.jpg',
-        crossOrigin: 'anonymous',
-        decoding: 'async',
-      },
-      {
-        src: '/images/projects/automata/hero.jpg',
-        crossOrigin: 'anonymous',
-        decoding: 'async',
-      },
-      {
-        src: '/images/projects/sandwich/hero.jpg',
-        crossOrigin: 'anonymous',
-        decoding: 'async',
-      },
-      {
-        src: '/images/projects/cardbinder/hero.jpg',
-        crossOrigin: 'anonymous',
-        decoding: 'async',
-      },
-    ]);
-  } finally {
-    vi.unstubAllGlobals();
-  }
+afterEach(() => {
+  vi.unstubAllGlobals();
 });
 
-it('puts the projects in a keyboard-accessible scroll region', () => {
+const stubImagesThatLoad = () => {
+  const images = [];
+  class MockImage {
+    constructor() {
+      images.push(this);
+    }
+
+    set src(value) {
+      this.source = value;
+      queueMicrotask(() => this.onload?.());
+    }
+
+    decode() {
+      return Promise.resolve();
+    }
+  }
+  vi.stubGlobal('Image', MockImage);
+  return images;
+};
+
+it('preloads on project intent and waits for the image before opening', async () => {
+  const images = [];
+  class ControlledImage {
+    constructor() {
+      images.push(this);
+    }
+
+    set src(value) {
+      this.source = value;
+    }
+
+    decode() {
+      return Promise.resolve();
+    }
+  }
+  vi.stubGlobal('Image', ControlledImage);
+
+  render(<Projects />);
+
+  expect(images).toHaveLength(0);
+  const trigger = screen.getByRole('button', { name: /thirty five mm/i });
+  fireEvent.pointerEnter(trigger);
+  expect(images).toHaveLength(1);
+  expect(images[0].source).toBe('/images/projects/tfmm/hero.jpg');
+
+  fireEvent.click(trigger);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  await act(async () => {
+    images[0].onload();
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  vi.unstubAllGlobals();
+});
+
+it('puts the projects in a keyboard-accessible scroll region', async () => {
+  stubImagesThatLoad();
   render(<Projects />);
 
   const projectList = screen.getByRole('region', { name: 'my work.' });
@@ -70,7 +85,7 @@ it('puts the projects in a keyboard-accessible scroll region', () => {
     .querySelector('sup')).toBeNull();
   fireEvent.click(projectPreview);
 
-  const dialog = screen.getByRole('dialog');
+  const dialog = await screen.findByRole('dialog');
   const ditherLayer = dialog.querySelector('.project-dialog-dither-layer');
   const ditherBackground = dialog.querySelector('.project-dialog-mesh');
   const hero = dialog.querySelector('.project-dialog-hero');
@@ -93,20 +108,21 @@ it('puts the projects in a keyboard-accessible scroll region', () => {
   expect(projectLinks[1]).toHaveTextContent('visit site');
 });
 
-it('opens project details with the overview, technologies, and links', () => {
+it('opens project details with the overview, technologies, and links', async () => {
+  stubImagesThatLoad();
   render(<Projects />);
 
   const genrifyRow = screen.getByRole('button', { name: /Genrify/i }).closest('article');
   fireEvent.click(within(genrifyRow).getByRole('button', { name: /view project/ }));
 
-  const dialog = screen.getByRole('dialog');
+  const dialog = await screen.findByRole('dialog');
   expect(dialog.querySelector('.project-dialog-hero'))
     .toHaveAttribute('data-has-image', 'true');
   expect(within(dialog).getByRole('heading', { name: /Genrify/i })).toBeInTheDocument();
-  expect(dialog).toHaveTextContent('turns genre and sub-genre selections into Spotify playlists');
+  expect(dialog).toHaveTextContent('turns genre and sub-genre selections into spotify playlists');
   const technologyList = within(dialog).getByRole('region', { name: 'Project technologies' });
   expect(technologyList).not.toHaveTextContent(/built with/i);
-  expect(within(technologyList).getByText('spotify API')).toBeInTheDocument();
+  expect(within(technologyList).getByText('spotify api')).toBeInTheDocument();
   const projectLinks = within(dialog).getByRole('navigation', { name: 'genrify links' });
   expect(within(projectLinks).getAllByRole('link')[0]).toHaveTextContent('source code');
   const appLink = within(dialog).getByRole('link', { name: /open the app/ });
@@ -118,7 +134,8 @@ it('opens project details with the overview, technologies, and links', () => {
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('repels the project title from a nearby pointer and returns as it moves away', () => {
+it('repels the project title from a nearby pointer and returns as it moves away', async () => {
+  stubImagesThatLoad();
   const makeRect = (left, top, width, height) => ({
     left,
     top,
@@ -190,12 +207,13 @@ it('repels the project title from a nearby pointer and returns as it moves away'
 
   render(<Projects />);
   const projectRow = screen.getByRole('button', { name: /thirty five mm/i }).closest('article');
+  fireEvent.click(within(projectRow).getByRole('button', { name: /view project/ }));
+  const dialog = await screen.findByRole('dialog');
   act(() => {
-    fireEvent.click(within(projectRow).getByRole('button', { name: /view project/ }));
     advanceFrames(10);
   });
 
-  const hero = screen.getByRole('dialog').querySelector('.project-dialog-hero');
+  const hero = dialog.querySelector('.project-dialog-hero');
   const title = hero.querySelector('.project-dialog-title-text');
 
   act(() => {

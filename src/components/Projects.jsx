@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import ScrollRevealImage from './dithercn/scroll-reveal-image';
 import { MeshGradient } from './dithercn/mesh-gradient';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
+import { loadImage } from '@/lib/image-cache';
 
 const PROJECT_DIALOG_PALETTE = [
   '#0A0A0A',
@@ -17,7 +18,7 @@ const projects = [
     id: 'tfmm',
     name: 'thirty five mm',
     description: 'photography portfolio centered on images shot on 35mm film',
-    overview: 'thirty Five mm is a small photography portfolio for sharing images I shot mostly on 35mm film. The site was also a place to practice building and presenting work for the web.',
+    overview: 'thirty Five mm is a small photography portfolio for sharing images shot mostly on 35mm film. the site was also a place to practice building and presenting work for the web.',
     heroImage: '/images/projects/tfmm/hero.jpg',
     site: 'https://dchicasduena.github.io/thirty-five-mm/',
     technologies: ['bootstrap', 'html', 'css', 'github pages'],
@@ -31,10 +32,10 @@ const projects = [
     id: 'genrify',
     name: 'genrify',
     description: 'generate spotify playlists from music genres and sub-genres',
-    overview: 'Genrify turns genre and sub-genre selections into Spotify playlists. It was built as a full-stack project around the Spotify API, with an MVC structure and MongoDB-backed data.',
+    overview: 'genrify turns genre and sub-genre selections into spotify playlists, built as a full-stack project around the spotify api, with an mvc structure and mongodb-backed data.',
     heroImage: '/images/projects/genrify/hero.jpg',
     site: 'https://genrify-app.herokuapp.com',
-    technologies: ['spotify API', 'node.js', 'mongodb', 'bootstrap', 'mvc'],
+    technologies: ['spotify api', 'node.js', 'mongodb', 'bootstrap', 'mvc'],
     images: [],
     links: [
       { label: 'source code', href: 'https://github.com/dchicasduena/genrify' },
@@ -44,10 +45,10 @@ const projects = [
   {
     id: 'automata',
     name: 'automata',
-    description: 'discord bot built for the memorial university computer science society',
-    overview: "Automata is a Discord bot created for the Memorial University Computer Science Society, using Discord's API and built with Python and Docker.",
+    description: 'discord bot built for the mun computer science society',
+    overview: "automata is a discord bot created for the memorial university computer science society, using discord's api and built with python and docker.",
     heroImage: '/images/projects/automata/hero.jpg',
-    technologies: ['discord API', 'python', 'docker'],
+    technologies: ['discord api', 'python', 'docker'],
     images: [],
     links: [
       { label: 'source code', href: 'https://github.com/MUNComputerScienceSociety/Automata' },
@@ -57,7 +58,7 @@ const projects = [
     id: 'sandwich',
     name: 'sandwich repository',
     description: 'small recipe site for collecting and revisiting favorites',
-    overview: 'Sandwich Repository is a personal collection of recipes designed to make it simple to keep and revisit them. The site is built with Jekyll and hosted on GitHub Pages.',
+    overview: 'sandwich repository is a personal collection of recipes designed to make it simple to keep and revisit them, the site is built with jekyll and hosted on github pages.',
     heroImage: '/images/projects/sandwich/hero.jpg',
     site: 'https://dchicasduena.github.io/sandwich-repository/',
     technologies: ['jekyll', 'github pages'],
@@ -70,7 +71,7 @@ const projects = [
     id: 'cardbinder',
     name: 'card binder',
     description: 'pokémon tcg binder builder, now retired because its card api is no longer available',
-    overview: 'Card Binder was a React app for searching Pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. It has been deprecated because its card API is no longer available.',
+    overview: 'card binder was a react app for searching pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. it has been deprecated because its card api is no longer available.',
     heroImage: '/images/projects/cardbinder/hero.jpg',
     site: 'https://card-binder.netlify.app/',
     technologies: ['react', 'pokémon tcg API'],
@@ -314,10 +315,41 @@ const ProjectDialogDither = () => (
   </div>
 );
 
-const ProjectDetails = ({ project }) => (
-  <Dialog.Root>
+const ProjectDetails = ({ project }) => {
+  const [open, setOpen] = useState(false);
+
+  const prepareHero = () => {
+    if (project.heroImage) {
+      loadImage(project.heroImage).catch((error) => {
+        console.error(`Unable to preload project image "${project.heroImage}":`, error);
+      });
+    }
+  };
+
+  const handleOpenChange = (nextOpen) => {
+    if (!nextOpen) {
+      setOpen(false);
+      return;
+    }
+    if (!project.heroImage) {
+      setOpen(true);
+      return;
+    }
+
+    loadImage(project.heroImage).then(
+      () => setOpen(true),
+      () => setOpen(true),
+    );
+  };
+
+  return (
+  <Dialog.Root open={open} onOpenChange={handleOpenChange}>
     <article className="project-entry" id={`project-${project.id}`}>
-      <Dialog.Trigger className="project-preview-trigger">
+      <Dialog.Trigger
+        className="project-preview-trigger"
+        onPointerEnter={prepareHero}
+        onFocus={prepareHero}
+      >
         <span className="project-preview-name">{project.name}</span>
         <span className="project-preview-description">{project.description}</span>
       </Dialog.Trigger>
@@ -336,7 +368,11 @@ const ProjectDetails = ({ project }) => (
               view site <ProjectPreviewArrow />
             </a>
           )}
-          <Dialog.Trigger className="project-preview-link">
+          <Dialog.Trigger
+            className="project-preview-link"
+            onPointerEnter={prepareHero}
+            onFocus={prepareHero}
+          >
             view project <ProjectPreviewArrow />
           </Dialog.Trigger>
         </div>
@@ -421,25 +457,10 @@ const ProjectDetails = ({ project }) => (
       </Dialog.Popup>
     </Dialog.Portal>
   </Dialog.Root>
-);
+  );
+};
 
 const Projects = () => {
-  useEffect(() => {
-    const imageSources = new Set(
-      projects.flatMap(({ heroImage, images }) => [
-        heroImage,
-        ...images.map(({ src }) => src),
-      ]).filter(Boolean),
-    );
-
-    imageSources.forEach((src) => {
-      const image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.decoding = 'async';
-      image.src = src;
-    });
-  }, []);
-
   return (
     <section id="projects" className="text-section projects-page">
       <h1 className="section-title about-title projects-title" id="projects-heading">

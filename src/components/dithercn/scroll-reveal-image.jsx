@@ -3,6 +3,7 @@ import { ditherMaskStyle } from '@/lib/dither/pattern';
 import { thresholdAt } from '@/lib/dither/matrices';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 import { bloomStyle } from '@/lib/dither/style';
+import { loadImage } from '@/lib/image-cache';
 
 const DITHER_END = 0.78;
 const SCROLL_REVEAL_ENABLED = false;
@@ -69,28 +70,21 @@ const ScrollRevealImage = ({
     setImageError(false);
     setRenderError(false);
     setPainted(false);
-    const nextImage = new Image();
-    nextImage.crossOrigin = 'anonymous';
-    nextImage.decoding = 'async';
-    nextImage.onload = () => {
+    loadImage(src).then((loadedImage) => {
       if (!cancelled) {
-        imageRef.current = nextImage;
-        setImage(nextImage);
+        imageRef.current = loadedImage;
+        setImage(loadedImage);
         setImageError(false);
       }
-    };
-    nextImage.onerror = () => {
+    }, (error) => {
       if (!cancelled) {
-        console.error(`Unable to load dithered image: ${src}`);
+        console.error(`Unable to load dithered image "${src}":`, error);
         setImageError(true);
       }
-    };
-    nextImage.src = src;
+    });
 
     return () => {
       cancelled = true;
-      nextImage.onload = null;
-      nextImage.onerror = null;
     };
   }, [seen, src]);
 
@@ -239,6 +233,7 @@ const ScrollRevealImage = ({
   }, [aspectRatio, factor, fit, height, image, src, width]);
 
   const decorative = alt === '';
+  const showPhoto = imageError || renderError || (end === 'photo' && photoProgress > 0);
 
   return (
     <span
@@ -262,14 +257,16 @@ const ScrollRevealImage = ({
           style={bloomStyle('var(--text)', bloom)}
         />
       )}
-      {(imageError || renderError || (end === 'photo' && photoProgress > 0)) && (
+      {showPhoto && (
         <img
           className="blog-reveal-image-photo"
           src={src}
           alt=""
           aria-hidden="true"
           style={{
-            ...(!imageError && !renderError ? ditherMaskStyle(photoProgress, { matrix: 'bayer4', cell: CELL_SIZE }) : {}),
+            ...(!imageError && !renderError && end === 'photo' && photoProgress > 0
+              ? ditherMaskStyle(photoProgress, { matrix: 'bayer4', cell: CELL_SIZE })
+              : {}),
             opacity: imageError || renderError ? 1 : undefined,
           }}
         />
