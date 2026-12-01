@@ -23,6 +23,7 @@ const ScrollRevealImage = ({
   className = '',
   fit = 'contain',
   bloom = 'off',
+  photoFallback = false,
 }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -233,7 +234,11 @@ const ScrollRevealImage = ({
   }, [aspectRatio, factor, fit, height, image, src, width]);
 
   const decorative = alt === '';
-  const showPhoto = imageError || renderError || (end === 'photo' && photoProgress > 0);
+  const showPhoto =
+    imageError ||
+    renderError ||
+    (end === 'photo' && photoProgress > 0) ||
+    (photoFallback && Boolean(image));
 
   return (
     <span

@@ -39,6 +39,11 @@ it('renders footer links with external-link indicators, without the info link or
     'https://davidchicas.dev/assets/resume.pdf',
   );
   [linkedin, github, resume].forEach((link) => {
+    expect(link.querySelector('.footer-link-label')).toHaveTextContent(
+      link.textContent.replace('↗', '').trim(),
+    );
+    expect(link.querySelector('.footer-link-label').nextElementSibling)
+      .toBe(link.querySelector('.footer-link-indicator'));
     expect(link.querySelector('.footer-link-indicator')).toHaveTextContent('↗');
     expect(link.querySelector('.footer-link-indicator').tagName).toBe('SPAN');
   });

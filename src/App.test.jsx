@@ -303,10 +303,12 @@ test('shows the original 404 styling with the dither effect for unknown routes',
   expect(screen.getByRole('link', { name: 'go back' })).toHaveAttribute('href', '/');
 });
 
-test('hides the About dialog trigger when the visibility option is disabled', () => {
+test('shows the normal About content without the outside-work popup', () => {
   window.history.pushState({}, '', '/about');
-  render(<App />);
+  const { container } = render(<App />);
 
+  expect(screen.getByRole('heading', { name: /about me\./i })).toBeInTheDocument();
+  expect(container.querySelector('.legacy-card')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'outside work' })).not.toBeInTheDocument();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

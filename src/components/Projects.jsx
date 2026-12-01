@@ -290,6 +290,7 @@ const ProjectHero = ({ project }) => {
           end="dither"
           fit="cover"
           bloom="high"
+          photoFallback
         />
       )}
       <Dialog.Title className="project-dialog-title">

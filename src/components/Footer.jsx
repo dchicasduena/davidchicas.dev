@@ -105,7 +105,7 @@ const Footer = ({ isContactPage = false }) => (
               target="_blank"
               rel="noopener noreferrer"
             >
-              linkedin
+              <span className="footer-link-label">linkedin</span>
               <span className="footer-link-indicator" aria-hidden="true">↗</span>
             </ButtonLink>
             <ButtonLink className="legacy-link"
@@ -113,7 +113,7 @@ const Footer = ({ isContactPage = false }) => (
               target="_blank"
               rel="noopener noreferrer"
             >
-              github
+              <span className="footer-link-label">github</span>
               <span className="footer-link-indicator" aria-hidden="true">↗</span>
             </ButtonLink>
           </>
@@ -123,7 +123,7 @@ const Footer = ({ isContactPage = false }) => (
           target="_blank"
           rel="noopener noreferrer"
         >
-          resume
+          <span className="footer-link-label">resume</span>
           <span className="footer-link-indicator" aria-hidden="true">↗</span>
         </ButtonLink>
       </nav>

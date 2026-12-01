@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Projects from './Projects';
 
@@ -143,6 +143,33 @@ it('opens project details with the overview, technologies, and links', async () 
 
   fireEvent.click(within(dialog).getByRole('button', { name: /Close genrify details/i }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('keeps the decoded hero photo beneath the dither canvas while it paints', async () => {
+  stubImagesThatLoad();
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(callback) {
+      this.callback = callback;
+    }
+
+    observe(target) {
+      this.callback([{ isIntersecting: true, target }]);
+    }
+
+    disconnect() {}
+  });
+  render(<Projects />);
+
+  const projectRow = screen.getByRole('button', { name: /thirty five mm/i }).closest('article');
+  fireEvent.click(within(projectRow).getByRole('button', { name: /view project/ }));
+
+  const dialog = await screen.findByRole('dialog');
+  const heroImage = dialog.querySelector('.project-dialog-hero-image');
+  await waitFor(() => {
+    expect(heroImage.querySelector('.blog-reveal-image-photo'))
+      .toHaveAttribute('src', '/images/projects/tfmm/hero.jpg');
+  });
+  expect(heroImage).toHaveAttribute('data-painted', 'false');
 });
 
 it('repels the project title from a nearby pointer and returns as it moves away', async () => {
