@@ -4,7 +4,6 @@ portfolio site with some info about me, my projects and contact information
  to do: 
 - add more projects
 - better seo
-- site as readme
 
 built with react + vite
 

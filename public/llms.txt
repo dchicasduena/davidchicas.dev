@@ -1,0 +1,10 @@
+# David Chicas — Developer Portfolio
+
+> Personal portfolio for David Chicas, a software developer based in St. John's, Newfoundland, Canada.
+
+## Pages
+
+- [Home](https://davidchicas.dev/for-agents/home.md): introduction and current roles
+- [About](https://davidchicas.dev/for-agents/about.md): work, interests, languages, and tools
+- [Projects](https://davidchicas.dev/for-agents/projects.md): project descriptions, technologies, live sites, and source code
+- [Contact](https://davidchicas.dev/for-agents/contact.md): email and public profiles

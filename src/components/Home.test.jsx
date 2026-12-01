@@ -52,8 +52,28 @@ it('rotates through the configured titles with their line breaks', () => {
     vi.advanceTimersByTime(30000);
   });
 
-  expect(heading).toHaveAttribute('aria-label', 'david chicas bad movie\nlover');
+  expect(heading).toHaveAttribute('aria-label', 'david chicas web\nenthusiast');
   expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas music\nnerd');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas software\ndeveloper');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas front-end\ndesigner');
 });
 
 it('renders the intro description as regular text', () => {
