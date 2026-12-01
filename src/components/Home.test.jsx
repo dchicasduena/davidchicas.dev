@@ -52,7 +52,7 @@ it('rotates through the configured titles with their line breaks', () => {
     vi.advanceTimersByTime(30000);
   });
 
-  expect(heading).toHaveAttribute('aria-label', 'david chicas web\nenthusiast');
+  expect(heading).toHaveAttribute('aria-label', 'david chicas web craft\nenthusiast');
   expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
 
   act(() => {

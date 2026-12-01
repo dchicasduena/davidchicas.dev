@@ -5,7 +5,7 @@ description: Portfolio for David Chicas, a software developer based in St. John'
 
 # David Chicas
 
-Software developer, front-end designer, web enthusiast, and music nerd.
+Software developer, front-end designer, web craft enthusiast, and music nerd.
 
 Based in St. John's, Newfoundland, creating cool websites and focusing on the little details.
 

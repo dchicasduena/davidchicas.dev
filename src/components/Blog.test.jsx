@@ -32,6 +32,12 @@ test('lists external posts newest first with detail links', async () => {
   expect(screen.getByRole('region', { name: 'log book.' })).toHaveClass('blog-scroll-region');
   expect(newerPost).toHaveAttribute('href', '/blog/newer-note');
   expect(newerPost).toHaveTextContent('january 15, 2026');
+  expect(newerPost.querySelector('.blog-post-date')).toHaveAttribute(
+    'aria-label',
+    'january 15, 2026',
+  );
+  expect(newerPost.querySelector('.blog-post-date-full')).toHaveTextContent('january 15, 2026');
+  expect(newerPost.querySelector('.blog-post-date-compact')).toHaveTextContent('jan 15, 2026');
   expect(olderPost).toHaveAttribute('href', '/blog/older-note');
   expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Newer note');
 });

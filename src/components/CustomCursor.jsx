@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 
 const TEXT_TARGET_SELECTOR = 'input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"]), textarea, [contenteditable]:not([contenteditable="false"])';
-const INTERACTIVE_TARGET_SELECTOR = 'a[href], button:not([disabled]), [role="button"]';
+const INTERACTIVE_TARGET_SELECTOR = 'a[href], button:not([disabled]), [role="button"], [data-clickable="true"]';
 const ACCENT_CURSOR_TARGET_SELECTOR = '.project-dialog-hero[data-has-image="true"]';
 const CURSOR_EDGE_ZONE = 16;
 

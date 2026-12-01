@@ -44,6 +44,13 @@ const formatDate = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('e
   timeZone: 'UTC',
 }).toLowerCase();
 
+const formatCompactDate = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-CA', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  timeZone: 'UTC',
+}).toLowerCase();
+
 const MarkdownLink = ({ node: _node, children, ...props }) => (
   <a {...props}>
     {children}
@@ -290,8 +297,13 @@ const Blog = ({ slug }) => {
                       viewTransition={false}
                     >
                       <span>{post.title}</span>
-                      <time className="blog-post-date" dateTime={post.date}>
-                        {formatDate(post.date)}
+                      <time
+                        className="blog-post-date"
+                        dateTime={post.date}
+                        aria-label={formatDate(post.date)}
+                      >
+                        <span className="blog-post-date-full">{formatDate(post.date)}</span>
+                        <span className="blog-post-date-compact">{formatCompactDate(post.date)}</span>
                       </time>
                     </ButtonLink>
                   </li>

@@ -89,6 +89,7 @@ test('switches cursor art for links and editable text fields', () => {
       <CustomCursor />
       <a href="/">link</a>
       <span aria-label="text field" role="textbox" contentEditable="true" />
+      <span data-clickable="true" data-testid="clickable-orb" />
     </>,
   );
   const cursor = container.querySelector('.custom-cursor');
@@ -109,6 +110,14 @@ test('switches cursor art for links and editable text fields', () => {
   expect(cursor).toHaveAttribute('data-mode', 'text');
   expect(cursor).toHaveAttribute('data-visible', 'true');
   expect(cursor.style.transform).toBe('translate3d(394px, 292px, 0)');
+
+  fireEvent.pointerMove(screen.getByTestId('clickable-orb'), {
+    clientX: 400,
+    clientY: 300,
+    pointerType: 'mouse',
+  });
+  expect(cursor).toHaveAttribute('data-mode', 'link');
+  expect(cursor.style.transform).toBe('translate3d(398px, 297px, 0)');
 });
 
 test('uses a filled accent cursor over project hero images', () => {

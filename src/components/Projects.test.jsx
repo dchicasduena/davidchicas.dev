@@ -76,7 +76,7 @@ it('preloads every project image on mount and waits for the image before opening
   vi.unstubAllGlobals();
 });
 
-it('puts the projects in a keyboard-accessible scroll region', async () => {
+it('renders an accessible project list and supports opening and closing details', async () => {
   stubImagesThatLoad();
   render(<Projects />);
 
@@ -117,31 +117,7 @@ it('puts the projects in a keyboard-accessible scroll region', async () => {
   expect(projectLinks[0]).toHaveTextContent('source code');
   expect(projectLinks[0]).toHaveAttribute('href', 'https://github.com/dchicasduena/thirty-five-mm');
   expect(projectLinks[1]).toHaveTextContent('visit site');
-});
-
-it('opens project details with the overview, technologies, and links', async () => {
-  stubImagesThatLoad();
-  render(<Projects />);
-
-  const genrifyRow = screen.getByRole('button', { name: /Genrify/i }).closest('article');
-  fireEvent.click(within(genrifyRow).getByRole('button', { name: /view project/ }));
-
-  const dialog = await screen.findByRole('dialog');
-  expect(dialog.querySelector('.project-dialog-hero'))
-    .toHaveAttribute('data-has-image', 'true');
-  expect(within(dialog).getByRole('heading', { name: /Genrify/i })).toBeInTheDocument();
-  expect(dialog).toHaveTextContent('turns genre and sub-genre selections into spotify playlists');
-  const technologyList = within(dialog).getByRole('region', { name: 'Project technologies' });
-  expect(technologyList).not.toHaveTextContent(/built with/i);
-  expect(within(technologyList).getByText('spotify api')).toBeInTheDocument();
-  const projectLinks = within(dialog).getByRole('navigation', { name: 'genrify links' });
-  expect(within(projectLinks).getAllByRole('link')[0]).toHaveTextContent('source code');
-  const appLink = within(dialog).getByRole('link', { name: /open the app/ });
-  expect(appLink).toHaveAttribute('href', 'https://genrify-app.herokuapp.com');
-  expect(appLink.querySelector('sup')).toBeInTheDocument();
-  expect(appLink.closest('.project-dialog-links')).toHaveClass('contact-social-links');
-
-  fireEvent.click(within(dialog).getByRole('button', { name: /Close genrify details/i }));
+  fireEvent.click(within(dialog).getByRole('button', { name: /close .* details/i }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 

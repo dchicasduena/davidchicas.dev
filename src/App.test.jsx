@@ -172,19 +172,6 @@ test('places a dither divider between the About paragraphs and language list', (
   expect(divider.nextElementSibling).toBe(paragraphs[2]);
 });
 
-test('enables cursor interaction on the 404 background without click ripples', () => {
-  window.history.pushState({}, '', '/not-a-page');
-  const { container } = render(<App />);
-
-  expect(screen.getByRole('heading', { name: 'sorry something went wrong' }))
-    .toBeInTheDocument();
-  expect(container.querySelector('.not-found-dither')).toBeInTheDocument();
-  expect(container.querySelector('.page-background'))
-    .toHaveAttribute('data-mouse-interactive', 'true');
-  expect(container.querySelector('.page-background'))
-    .toHaveAttribute('data-click-ripple', 'false');
-});
-
 test('scrambles the email on page load but does not restart on hover', () => {
   window.history.pushState({}, '', '/contact');
   vi.useFakeTimers();
@@ -292,12 +279,17 @@ test('keeps legacy project URLs and shows their project entry', () => {
   expect(screen.getByRole('button', { name: /card binder/i })).toBeInTheDocument();
 });
 
-test('shows the original 404 styling with the dither effect for unknown routes', () => {
+test('renders the 404 page with its interactive background and navigation', () => {
   window.history.pushState({}, '', '/missing-page');
-  render(<App />);
+  const { container } = render(<App />);
 
   expect(screen.getByRole('heading', { name: /sorry something went wrong/i })).toBeInTheDocument();
   expect(document.querySelector('.not-found-dither-canvas')).toBeInTheDocument();
+  expect(container.querySelector('.not-found-dither')).toBeInTheDocument();
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-mouse-interactive', 'true');
+  expect(container.querySelector('.page-background'))
+    .toHaveAttribute('data-click-ripple', 'false');
   expect(screen.getByRole('navigation', { name: '404 page navigation' }))
     .toHaveTextContent(/^go back$/);
   expect(screen.getByRole('link', { name: 'go back' })).toHaveAttribute('href', '/');
