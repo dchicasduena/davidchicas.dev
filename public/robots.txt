@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://davidchicas.me/sitemap.xml
+Sitemap: https://davidchicas.dev/sitemap.xml

@@ -119,7 +119,7 @@ const Footer = ({ isContactPage = false }) => (
           </>
         )}
         <ButtonLink className="legacy-link"
-          href="https://davidchicas.me/assets/resume.pdf"
+          href="https://davidchicas.dev/assets/resume.pdf"
           target="_blank"
           rel="noopener noreferrer"
         >

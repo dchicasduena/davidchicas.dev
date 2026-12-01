@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://davidchicas.me/</loc>
+    <loc>https://davidchicas.dev/</loc>
   </url>
   <url>
-    <loc>https://davidchicas.me/about</loc>
+    <loc>https://davidchicas.dev/about</loc>
   </url>
   <url>
-    <loc>https://davidchicas.me/projects</loc>
+    <loc>https://davidchicas.dev/projects</loc>
   </url>
   <url>
-    <loc>https://davidchicas.me/contact</loc>
+    <loc>https://davidchicas.dev/contact</loc>
   </url>
 </urlset>

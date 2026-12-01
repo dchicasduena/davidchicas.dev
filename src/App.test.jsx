@@ -127,11 +127,11 @@ test.each([
     const contactPage = container.querySelector('.contact-page');
     expect(contactPage.querySelector('br + br + .contact-email-row')).toBeInTheDocument();
     expect(contactPage).not.toHaveTextContent(/dech89|dchicasduena|discord/i);
-    expect(contactPage.querySelector('.contact-link')).toHaveTextContent('contact@davidchicas.me');
+    expect(contactPage.querySelector('.contact-link')).toHaveTextContent('contact@davidchicas.dev');
     expect(screen.getByRole('button', {
-      name: 'Copy contact@davidchicas.me to clipboard',
+      name: 'Copy contact@davidchicas.dev to clipboard',
     })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'contact@davidchicas.me' }))
+    expect(screen.queryByRole('link', { name: 'contact@davidchicas.dev' }))
       .not.toBeInTheDocument();
     const contactLinkedin = contactPage.querySelector(
       'a[href="https://ca.linkedin.com/in/davidchicas"]',
@@ -150,7 +150,7 @@ test.each([
       .not.toBeInTheDocument();
     expect(footer.querySelector('a[href="https://ca.linkedin.com/in/davidchicas"]'))
       .not.toBeInTheDocument();
-    expect(footer.querySelector('a[href="https://davidchicas.me/assets/resume.pdf"]'))
+    expect(footer.querySelector('a[href="https://davidchicas.dev/assets/resume.pdf"]'))
       .toBeInTheDocument();
   }
   if (path === '/projects') {
@@ -231,7 +231,7 @@ test('copies from the glyph and returns to the hover-aware copy icon', async () 
   try {
     const { container } = render(<App />);
     const email = screen.getByRole('button', {
-      name: 'Copy contact@davidchicas.me to clipboard',
+      name: 'Copy contact@davidchicas.dev to clipboard',
     });
     const copyButton = screen.getByRole('button', { name: 'Copy email address' });
     fireEvent.pointerEnter(email, { pointerType: 'mouse' });
@@ -239,7 +239,7 @@ test('copies from the glyph and returns to the hover-aware copy icon', async () 
     await act(async () => Promise.resolve());
 
     const feedback = container.querySelector('.contact-copy-feedback');
-    expect(writeText).toHaveBeenCalledWith('contact@davidchicas.me');
+    expect(writeText).toHaveBeenCalledWith('contact@davidchicas.dev');
     expect(feedback).toHaveAttribute('data-copied', 'true');
     expect(feedback.querySelector('.contact-copy-icon--copied svg'))
       .toHaveAttribute('viewBox', '0 0 24 24');
@@ -268,7 +268,7 @@ test('copies from the glyph and returns to the hover-aware copy icon', async () 
     expect(copyButton).toHaveAttribute('data-active', 'true');
     fireEvent.click(copyButton);
     await act(async () => Promise.resolve());
-    expect(writeText).toHaveBeenNthCalledWith(2, 'contact@davidchicas.me');
+    expect(writeText).toHaveBeenNthCalledWith(2, 'contact@davidchicas.dev');
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1600);
     });

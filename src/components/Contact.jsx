@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ScrambleText from './dithercn/scramble-text';
 
-const EMAIL_ADDRESS = 'contact@davidchicas.me';
+const EMAIL_ADDRESS = 'contact@davidchicas.dev';
 const COPY_FEEDBACK_DURATION = 1600;
 
 const ContactContent = () => {

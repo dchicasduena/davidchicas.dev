@@ -27,7 +27,7 @@ const stubImagesThatLoad = () => {
   return images;
 };
 
-it('preloads on project intent and waits for the image before opening', async () => {
+it('preloads every project image on mount and waits for the image before opening', async () => {
   const images = [];
   class ControlledImage {
     constructor() {
@@ -46,11 +46,16 @@ it('preloads on project intent and waits for the image before opening', async ()
 
   render(<Projects />);
 
-  expect(images).toHaveLength(0);
+  expect(images.map((image) => image.source)).toEqual([
+    '/images/projects/tfmm/hero.jpg',
+    '/images/projects/genrify/hero.jpg',
+    '/images/projects/automata/hero.jpg',
+    '/images/projects/sandwich/hero.jpg',
+    '/images/projects/cardbinder/hero.jpg',
+  ]);
   const trigger = screen.getByRole('button', { name: /thirty five mm/i });
   fireEvent.pointerEnter(trigger);
-  expect(images).toHaveLength(1);
-  expect(images[0].source).toBe('/images/projects/tfmm/hero.jpg');
+  expect(images).toHaveLength(5);
 
   fireEvent.click(trigger);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -62,6 +67,12 @@ it('preloads on project intent and waits for the image before opening', async ()
   });
 
   expect(await screen.findByRole('dialog')).toBeInTheDocument();
+
+  await act(async () => {
+    images.slice(1).forEach((image) => image.onload());
+    await Promise.resolve();
+    await Promise.resolve();
+  });
   vi.unstubAllGlobals();
 });
 

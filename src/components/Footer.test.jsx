@@ -36,7 +36,7 @@ it('renders footer links with external-link indicators, without the info link or
   );
   expect(resume).toHaveAttribute(
     'href',
-    'https://davidchicas.me/assets/resume.pdf',
+    'https://davidchicas.dev/assets/resume.pdf',
   );
   [linkedin, github, resume].forEach((link) => {
     expect(link.querySelector('.footer-link-indicator')).toHaveTextContent('↗');

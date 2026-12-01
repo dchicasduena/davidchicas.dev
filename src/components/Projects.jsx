@@ -74,7 +74,7 @@ const projects = [
     overview: 'card binder was a react app for searching pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. it has been deprecated because its card api is no longer available.',
     heroImage: '/images/projects/cardbinder/hero.jpg',
     site: 'https://card-binder.netlify.app/',
-    technologies: ['react', 'pokémon tcg API'],
+    technologies: ['react', 'pokémon tcg api'],
     images: [],
     links: [
       { label: 'source code', href: 'https://github.com/dchicasduena/card.binder' },
@@ -461,6 +461,18 @@ const ProjectDetails = ({ project }) => {
 };
 
 const Projects = () => {
+  useEffect(() => {
+    projects.forEach((project) => {
+      if (!project.heroImage) {
+        return;
+      }
+
+      loadImage(project.heroImage).catch((error) => {
+        console.error(`Unable to preload project image "${project.heroImage}":`, error);
+      });
+    });
+  }, []);
+
   return (
     <section id="projects" className="text-section projects-page">
       <h1 className="section-title about-title projects-title" id="projects-heading">
