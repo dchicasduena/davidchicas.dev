@@ -10,4 +10,4 @@ description: Contact email and public profile links.
 - [GitHub](https://github.com/dchicasduena)
 - [Resume](https://davidchicas.dev/assets/resume.pdf)
 
-Canonical page: [davidchicas.dev/contact](https://davidchicas.dev/contact)
+Canonical page: [davidchicas.dev/contact/](https://davidchicas.dev/contact/)

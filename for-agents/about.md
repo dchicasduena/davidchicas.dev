@@ -13,4 +13,4 @@ His interests include front-end design, back-end development, multimedia program
 
 React, Node.js, Express, JavaScript, Python, C, C++, C#, Java, Ruby, Git, MongoDB, SQL, pandas, Vite, and .NET architecture.
 
-Canonical page: [davidchicas.dev/about](https://davidchicas.dev/about)
+Canonical page: [davidchicas.dev/about/](https://davidchicas.dev/about/)
