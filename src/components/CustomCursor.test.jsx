@@ -140,7 +140,7 @@ test('uses a filled accent cursor over project hero images', () => {
   });
   expect(cursor).toHaveAttribute('data-mode', 'accent');
   expect(cursor).toHaveAttribute('data-visible', 'true');
-  expect(cursor.style.transform).toBe('translate3d(384px, 284px, 0)');
+  expect(cursor.style.transform).toBe('translate3d(398px, 299px, 0)');
 
   fireEvent.pointerMove(screen.getByTestId('outside-hero'), {
     clientX: 400,

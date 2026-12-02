@@ -4,6 +4,11 @@ import ScrollRevealImage from './dithercn/scroll-reveal-image';
 import { MeshGradient } from './dithercn/mesh-gradient';
 import { usePrefersReducedMotion } from '@/lib/dither/motion';
 import { loadImage } from '@/lib/image-cache';
+import tfmmHeroImage from '../assets/projects/tfmm/hero.jpg';
+import genrifyHeroImage from '../assets/projects/genrify/hero.jpg';
+import automataHeroImage from '../assets/projects/automata/hero.jpg';
+import sandwichHeroImage from '../assets/projects/sandwich/hero.jpg';
+import cardbinderHeroImage from '../assets/projects/cardbinder/hero.jpg';
 
 const PROJECT_DIALOG_PALETTE = [
   '#0A0A0A',
@@ -19,7 +24,7 @@ const projects = [
     name: 'thirty five mm',
     description: 'photography portfolio centered on images shot on 35mm film',
     overview: 'thirty Five mm is a small photography portfolio for sharing images shot mostly on 35mm film. the site was also a place to practice building and presenting work for the web.',
-    heroImage: '/images/projects/tfmm/hero.jpg',
+    heroImage: tfmmHeroImage,
     site: 'https://dchicasduena.github.io/thirty-five-mm/',
     technologies: ['bootstrap', 'html', 'css', 'github pages'],
     images: [],
@@ -33,7 +38,7 @@ const projects = [
     name: 'genrify',
     description: 'generate spotify playlists from music genres and sub-genres',
     overview: 'genrify turns genre and sub-genre selections into spotify playlists, built as a full-stack project around the spotify api, with an mvc structure and mongodb-backed data.',
-    heroImage: '/images/projects/genrify/hero.jpg',
+    heroImage: genrifyHeroImage,
     site: 'https://genrify-app.herokuapp.com',
     technologies: ['spotify api', 'node.js', 'mongodb', 'bootstrap', 'mvc'],
     images: [],
@@ -47,7 +52,7 @@ const projects = [
     name: 'automata',
     description: 'discord bot built for the mun computer science society',
     overview: "automata is a discord bot created for the memorial university computer science society, using discord's api and built with python and docker.",
-    heroImage: '/images/projects/automata/hero.jpg',
+    heroImage: automataHeroImage,
     technologies: ['discord api', 'python', 'docker'],
     images: [],
     links: [
@@ -59,7 +64,7 @@ const projects = [
     name: 'sandwich repository',
     description: 'small recipe site for collecting and revisiting favorites',
     overview: 'sandwich repository is a personal collection of recipes designed to make it simple to keep and revisit them, the site is built with jekyll and hosted on github pages.',
-    heroImage: '/images/projects/sandwich/hero.jpg',
+    heroImage: sandwichHeroImage,
     site: 'https://dchicasduena.github.io/sandwich-repository/',
     technologies: ['jekyll', 'github pages'],
     images: [],
@@ -72,7 +77,7 @@ const projects = [
     name: 'card binder',
     description: 'pokémon tcg binder builder, now retired because its card api is no longer available',
     overview: 'card binder was a react app for searching pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. it has been deprecated because its card api is no longer available.',
-    heroImage: '/images/projects/cardbinder/hero.jpg',
+    heroImage: cardbinderHeroImage,
     site: 'https://card-binder.netlify.app/',
     technologies: ['react', 'pokémon tcg api'],
     images: [],
@@ -108,7 +113,7 @@ const advanceSpring = (position, velocity, force, delta) => {
   };
 };
 
-const ProjectHero = ({ project }) => {
+const ProjectHero = ({ project, preloadedImage }) => {
   const heroRef = useRef(null);
   const titleRef = useRef(null);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -289,8 +294,9 @@ const ProjectHero = ({ project }) => {
           src={project.heroImage}
           end="dither"
           fit="cover"
-          bloom="high"
+          bloom="off"
           photoFallback
+          preloadedImage={preloadedImage}
         />
       )}
       <Dialog.Title className="project-dialog-title">
@@ -318,6 +324,7 @@ const ProjectDialogDither = () => (
 
 const ProjectDetails = ({ project }) => {
   const [open, setOpen] = useState(false);
+  const [preloadedImage, setPreloadedImage] = useState(null);
 
   const prepareHero = () => {
     if (project.heroImage) {
@@ -338,7 +345,10 @@ const ProjectDetails = ({ project }) => {
     }
 
     loadImage(project.heroImage).then(
-      () => setOpen(true),
+      (image) => {
+        setPreloadedImage(image);
+        setOpen(true);
+      },
       () => setOpen(true),
     );
   };
@@ -385,7 +395,7 @@ const ProjectDetails = ({ project }) => {
         <ProjectDialogDither />
         <div className="project-dialog-content">
           <div className="project-dialog-overview">
-            <ProjectHero project={project} />
+            <ProjectHero project={project} preloadedImage={preloadedImage} />
 
             <section className="project-dialog-description-section">
               <Dialog.Description className="project-dialog-description">

@@ -53,9 +53,7 @@ const CustomCursor = () => {
         ? [6, 8]
         : mode === 'link'
           ? [2, 3]
-          : mode === 'accent'
-            ? [16, 16]
-            : [2, 1];
+          : [2, 1];
 
       cursor.dataset.mode = mode;
       cursor.dataset.visible = 'true';

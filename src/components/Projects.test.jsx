@@ -2,6 +2,11 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Projects from './Projects';
+import tfmmHeroImage from '../assets/projects/tfmm/hero.jpg';
+import genrifyHeroImage from '../assets/projects/genrify/hero.jpg';
+import automataHeroImage from '../assets/projects/automata/hero.jpg';
+import sandwichHeroImage from '../assets/projects/sandwich/hero.jpg';
+import cardbinderHeroImage from '../assets/projects/cardbinder/hero.jpg';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,11 +52,11 @@ it('preloads every project image on mount and waits for the image before opening
   render(<Projects />);
 
   expect(images.map((image) => image.source)).toEqual([
-    '/images/projects/tfmm/hero.jpg',
-    '/images/projects/genrify/hero.jpg',
-    '/images/projects/automata/hero.jpg',
-    '/images/projects/sandwich/hero.jpg',
-    '/images/projects/cardbinder/hero.jpg',
+    tfmmHeroImage,
+    genrifyHeroImage,
+    automataHeroImage,
+    sandwichHeroImage,
+    cardbinderHeroImage,
   ]);
   const trigger = screen.getByRole('button', { name: /thirty five mm/i });
   fireEvent.pointerEnter(trigger);
@@ -67,6 +72,8 @@ it('preloads every project image on mount and waits for the image before opening
   });
 
   expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  expect(document.querySelector('.project-dialog-hero-image'))
+    .toHaveAttribute('data-state', 'ready');
 
   await act(async () => {
     images.slice(1).forEach((image) => image.onload());
@@ -143,7 +150,7 @@ it('keeps the decoded hero photo beneath the dither canvas while it paints', asy
   const heroImage = dialog.querySelector('.project-dialog-hero-image');
   await waitFor(() => {
     expect(heroImage.querySelector('.blog-reveal-image-photo'))
-      .toHaveAttribute('src', '/images/projects/tfmm/hero.jpg');
+      .toHaveAttribute('src', tfmmHeroImage);
   });
   expect(heroImage).toHaveAttribute('data-painted', 'false');
 });

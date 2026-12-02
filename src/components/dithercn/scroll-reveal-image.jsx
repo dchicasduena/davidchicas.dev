@@ -24,11 +24,12 @@ const ScrollRevealImage = ({
   fit = 'contain',
   bloom = 'off',
   photoFallback = false,
+  preloadedImage = null,
 }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
-  const imageRef = useRef(null);
-  const [image, setImage] = useState(null);
+  const imageRef = useRef(preloadedImage);
+  const [image, setImage] = useState(preloadedImage);
   const [imageError, setImageError] = useState(false);
   const [renderError, setRenderError] = useState(false);
   const [painted, setPainted] = useState(false);
@@ -66,6 +67,15 @@ const ScrollRevealImage = ({
       return undefined;
     }
     let cancelled = false;
+    if (preloadedImage) {
+      imageRef.current = preloadedImage;
+      setImage(preloadedImage);
+      setImageError(false);
+      setRenderError(false);
+      return () => {
+        cancelled = true;
+      };
+    }
     imageRef.current = null;
     setImage(null);
     setImageError(false);
@@ -87,7 +97,7 @@ const ScrollRevealImage = ({
     return () => {
       cancelled = true;
     };
-  }, [seen, src]);
+  }, [preloadedImage, seen, src]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -268,6 +278,8 @@ const ScrollRevealImage = ({
           src={src}
           alt=""
           aria-hidden="true"
+          loading="eager"
+          decoding="async"
           style={{
             ...(!imageError && !renderError && end === 'photo' && photoProgress > 0
               ? ditherMaskStyle(photoProgress, { matrix: 'bayer4', cell: CELL_SIZE })
