@@ -1,4 +1,4 @@
-# [davidchicas.me](https://davidchicas.me/) 
+# [davidchicas.dev](https://davidchicas.dev/) 
 portfolio site with some info about me, my projects and contact information
  
  to do: 

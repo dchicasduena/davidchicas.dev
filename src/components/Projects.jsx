@@ -23,7 +23,7 @@ const projects = [
     id: 'tfmm',
     name: 'thirty five mm',
     description: 'photography portfolio centered on images shot on 35mm film',
-    overview: 'thirty Five mm is a small photography portfolio for sharing images shot mostly on 35mm film. the site was also a place to practice building and presenting work for the web.',
+    overview: 'thirty Five mm is a small photography portfolio for sharing images shot mostly on 35mm film, I created the site as a place to practice building and presenting work for the web',
     heroImage: tfmmHeroImage,
     site: 'https://dchicasduena.github.io/thirty-five-mm/',
     technologies: ['bootstrap', 'html', 'css', 'github pages'],
@@ -37,7 +37,7 @@ const projects = [
     id: 'genrify',
     name: 'genrify',
     description: 'generate spotify playlists from music genres and sub-genres',
-    overview: 'genrify turns genre and sub-genre selections into spotify playlists, built as a full-stack project around the spotify api, with an mvc structure and mongodb-backed data.',
+    overview: 'genrify turns genre and sub-genre selections into spotify playlists, built as a full-stack project around the spotify api, with an mvc structure and mongodb-backed data',
     heroImage: genrifyHeroImage,
     site: 'https://genrify-app.herokuapp.com',
     technologies: ['spotify api', 'node.js', 'mongodb', 'bootstrap', 'mvc'],
@@ -51,7 +51,7 @@ const projects = [
     id: 'automata',
     name: 'automata',
     description: 'discord bot built for the mun computer science society',
-    overview: "automata is a discord bot created for the memorial university computer science society, using discord's api and built with python and docker.",
+    overview: "automata is a discord bot created for the memorial university computer science society, using discord's api and built with python and docker",
     heroImage: automataHeroImage,
     technologies: ['discord api', 'python', 'docker'],
     images: [],
@@ -63,7 +63,7 @@ const projects = [
     id: 'sandwich',
     name: 'sandwich repository',
     description: 'small recipe site for collecting and revisiting favorites',
-    overview: 'sandwich repository is a personal collection of recipes designed to make it simple to keep and revisit them, the site is built with jekyll and hosted on github pages.',
+    overview: 'sandwich repository is a personal collection of recipes designed to make it simple to keep and revisit them, the site is built with jekyll and hosted on github pages',
     heroImage: sandwichHeroImage,
     site: 'https://dchicasduena.github.io/sandwich-repository/',
     technologies: ['jekyll', 'github pages'],
@@ -444,25 +444,10 @@ const ProjectDetails = ({ project }) => {
           </div>
 
           <Dialog.Close
-            className="about-dialog-close project-dialog-close"
+            className="about-dialog-close project-dialog-close project-dialog-title"
             aria-label={`Close ${project.name} details`}
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              height="24px"
-              width="24px"
-              fill="currentColor"
-              focusable="false"
-              aria-hidden="true"
-            >
-              <path
-                d="M6.4,19L5,17.6L10.6,12L5,6.4L6.4,5L12,10.6L17.6,5L19,6.4L13.4,12L19,17.6L17.6,19L12,13.4L6.4,19Z"
-                stroke="currentColor"
-                strokeLinejoin="round"
-                strokeWidth="1"
-              />
-            </svg>
+            <span aria-hidden="true">×</span>
           </Dialog.Close>
         </div>
       </Dialog.Popup>

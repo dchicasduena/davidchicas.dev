@@ -1207,7 +1207,13 @@
 }
 
 .project-dialog-close {
-  margin-top: auto;
+  align-self: center;
+  margin-top: 0;
+  width: max-content;
+  min-width: 56px;
+  height: auto;
+  min-height: 56px;
+  transform: translateY(clamp(48px, 9vh, 72px));
 }
 
 .project-dialog-overview {
@@ -1282,6 +1288,17 @@
     0 0 0.12em rgba(247, 247, 237, 0.42),
     0 0 0.35em rgba(247, 247, 237, 0.48),
     0 0 0.75em rgba(247, 247, 237, 0.24);
+}
+
+.project-dialog-close.project-dialog-title,
+.project-dialog-close.project-dialog-title:hover,
+.project-dialog-close.project-dialog-title:focus-visible {
+  text-shadow: none;
+}
+
+.project-dialog-close.project-dialog-title {
+  font-size: clamp(44px, 4vw, 56px);
+  font-weight: 400;
 }
 
 .project-dialog-hero[data-has-image='true'] .project-dialog-title {
@@ -1926,6 +1943,11 @@
   .project-dialog-content {
     --project-dialog-section-gap: clamp(16px, 2.5vh, 24px);
     --contact-email-font-size: clamp(16px, 5vw, 27px);
+  }
+
+  .project-dialog-close.project-dialog-title {
+    font-size: var(--project-dialog-title-font-size);
+    transform: translateY(clamp(80px, 13vh, 128px));
   }
 
   .project-dialog-hero:not([data-has-image='true']) {

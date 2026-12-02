@@ -7,7 +7,7 @@ description: Selected software and web projects, with descriptions, technologies
 
 ## thirty five mm
 
-A photography portfolio centered on images shot on 35mm film. The site was also a place to practice building and presenting work for the web.
+thirty Five mm is a small photography portfolio for sharing images shot mostly on 35mm film, I created the site as a place to practice building and presenting work for the web
 
 Technologies: Bootstrap, HTML, CSS, GitHub Pages.
 
@@ -16,7 +16,7 @@ Technologies: Bootstrap, HTML, CSS, GitHub Pages.
 
 ## genrify
 
-Generates Spotify playlists from music genres and sub-genres. A full-stack project built around the Spotify API, an MVC structure, and MongoDB-backed data.
+genrify turns genre and sub-genre selections into spotify playlists, built as a full-stack project around the spotify api, with an mvc structure and mongodb-backed data
 
 Technologies: Spotify API, Node.js, MongoDB, Bootstrap, MVC.
 
@@ -25,7 +25,7 @@ Technologies: Spotify API, Node.js, MongoDB, Bootstrap, MVC.
 
 ## automata
 
-A Discord bot created for the Memorial University Computer Science Society.
+automata is a discord bot created for the memorial university computer science society, using discord's api and built with python and docker
 
 Technologies: Discord API, Python, Docker.
 
@@ -33,7 +33,7 @@ Technologies: Discord API, Python, Docker.
 
 ## sandwich repository
 
-A personal collection of recipes designed to make it simple to keep and revisit favorites.
+sandwich repository is a personal collection of recipes designed to make it simple to keep and revisit them, the site is built with jekyll and hosted on github pages
 
 Technologies: Jekyll, GitHub Pages.
 
@@ -41,7 +41,7 @@ Technologies: Jekyll, GitHub Pages.
 
 ## card binder
 
-A Pokémon TCG binder builder for searching cards by name or set, arranging them into binder pages, and downloading the finished layout. The project is retired because its card API is no longer available.
+card binder was a react app for searching pokémon cards by name or set, arranging them into binder pages, and downloading an image of the finished layout. it has been deprecated because its card api is no longer available.
 
 Technologies: React, Pokémon TCG API.
 
