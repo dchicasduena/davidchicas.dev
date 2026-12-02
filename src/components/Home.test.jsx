@@ -1,127 +1,89 @@
-import { fireEvent, render, waitFor } from '@testing-library/react';
 import React from 'react';
-import { expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, expect, it, vi } from 'vitest';
 import Home from './Home';
 
-it('does not show the fallback name while the ASCII art is loading', async () => {
-  const originalMatchMedia = window.matchMedia;
-  let resolveDesktopArt;
-  let resolveMobileArt;
-  const desktopArt = new Promise((resolve) => {
-    resolveDesktopArt = resolve;
-  });
-  const mobileArt = new Promise((resolve) => {
-    resolveMobileArt = resolve;
-  });
-  vi.stubGlobal('fetch', vi.fn((path) => (
-    path.includes('-mobile') ? mobileArt : desktopArt
-  )));
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  });
-
-  try {
-    const { container } = render(<Home />);
-    const desktopTitle = container.querySelector('.ascii-title-art');
-    const mobileTitle = container.querySelector('.ascii-title-mobile');
-
-    expect(desktopTitle.textContent).toBe('');
-    expect(mobileTitle.textContent).toBe('');
-
-    resolveDesktopArt({
-      ok: true,
-      text: () => Promise.resolve('ASCII ART'),
-    });
-    resolveMobileArt({
-      ok: true,
-      text: () => Promise.resolve('MOBILE ASCII'),
-    });
-
-    await waitFor(() => {
-      expect(desktopTitle.textContent).toBe('ASCII ART');
-      expect(mobileTitle.textContent).toBe('MOBILE ASCII');
-    });
-  } finally {
-    window.matchMedia = originalMatchMedia;
-    vi.unstubAllGlobals();
-  }
+afterEach(() => {
+  vi.useRealTimers();
 });
 
-it('keeps the ASCII title still when reduced motion is requested', async () => {
-  const originalMatchMedia = window.matchMedia;
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: true,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+it('renders the split name and role as the page heading', () => {
+  render(<Home />);
+  const heading = screen.getByRole('heading', {
+    level: 1,
+    name: /david chicas software\s+developer/,
   });
 
-  try {
-    const { container } = render(<Home />);
-    const asciiTitle = container.querySelector('.ascii-title span');
-
-    await waitFor(() => expect(asciiTitle.textContent).not.toBe(''));
-    const completeTitle = asciiTitle.textContent;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-
-    expect(asciiTitle.textContent).toBe(completeTitle);
-  } finally {
-    window.matchMedia = originalMatchMedia;
-  }
+  expect(heading).toHaveAttribute('id', 'page-title');
+  expect(heading).toHaveClass('introduction-title');
+  expect(heading.querySelectorAll('[data-mode="glyphs"]')).toHaveLength(1);
+  expect(heading.querySelectorAll('.scramble-word')).toHaveLength(2);
+  expect(heading.querySelectorAll('.scramble-caret')).toHaveLength(1);
+  expect(heading.querySelector('.introduction-name-first')).toHaveTextContent('david');
+  expect(heading.querySelector('.introduction-name-last')).toHaveTextContent('chicas');
 });
 
-it('highlights ASCII characters within a nine-character pointer radius', async () => {
-  const originalMatchMedia = window.matchMedia;
-  const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
-    measureText: () => ({ width: 4.8 }),
-  });
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+it('keeps the caret visible and blinking after the role scramble completes', () => {
+  vi.useFakeTimers();
+  render(<Home />);
+
+  act(() => {
+    vi.advanceTimersByTime(1500);
   });
 
-  try {
-    const { container } = render(<Home />);
-    const title = container.querySelector('#page-title');
-    const highlightedArt = container.querySelector('.ascii-title-highlight .ascii-title-art');
-    const highlightLayer = container.querySelector('.ascii-title-highlight');
-    highlightedArt.getBoundingClientRect = vi.fn(() => ({
-      left: 10,
-      top: 20,
-      right: 210,
-      bottom: 120,
-      width: 200,
-      height: 100,
-    }));
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading.querySelector('.scramble-final')).not.toHaveClass('is-hidden');
+  expect(heading.querySelector('.scramble-caret')).toHaveClass('is-blinking');
+});
 
-    await waitFor(() => expect(highlightedArt.textContent.length).toBeGreaterThan(6));
-    fireEvent.pointerMove(title, { pointerType: 'mouse', clientX: 22, clientY: 22 });
+it('rotates through the configured titles with their line breaks', () => {
+  vi.useFakeTimers();
+  render(<Home />);
 
-    await waitFor(() => {
-      expect(highlightLayer).toHaveClass('is-active');
-      expect(highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length)
-        .toBeGreaterThan(0);
-    });
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
 
-    const firstHighlightedCount =
-      highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length;
-    fireEvent.pointerMove(title, { pointerType: 'mouse', clientX: 32, clientY: 22 });
-    await waitFor(() => {
-      expect(highlightLayer.querySelectorAll('.ascii-highlight-character.is-highlighted').length)
-        .not.toBe(firstHighlightedCount);
-    });
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading).toHaveAttribute('aria-label', 'david chicas front-end\ndesigner');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
 
-    fireEvent.pointerLeave(title);
-    await waitFor(() => {
-      expect(highlightLayer).not.toHaveClass('is-active');
-    });
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
 
-    fireEvent.pointerMove(title, { pointerType: 'touch', clientX: 22, clientY: 22 });
-    expect(highlightLayer).not.toHaveClass('is-active');
-  } finally {
-    window.matchMedia = originalMatchMedia;
-    getContext.mockRestore();
-  }
+  expect(heading).toHaveAttribute('aria-label', 'david chicas web craft\nenthusiast');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas music\nnerd');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas software\ndeveloper');
+  expect(heading.querySelector('.introduction-role-current').textContent).toContain('\n');
+
+  act(() => {
+    vi.advanceTimersByTime(30000);
+  });
+
+  expect(heading).toHaveAttribute('aria-label', 'david chicas front-end\ndesigner');
+});
+
+it('renders the intro description as regular text', () => {
+  const { container } = render(<Home />);
+  const description = container.querySelector('.intro-detail');
+
+  expect(description.tagName).toBe('P');
+  expect(description).toHaveClass('intro-detail');
+  expect(description.querySelector('.project-number')).toBeNull();
+  expect(description).toHaveTextContent(
+    "based out of st. john's, newfoundland creating cool websites and focusing on the little details",
+  );
 });

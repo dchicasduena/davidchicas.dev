@@ -1,10 +1,12 @@
 {
-  "name": "davidchicas.me",
-  "homepage": "https://davidchicas.me",
+  "name": "davidchicas.dev",
+  "homepage": "https://davidchicas.dev",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
@@ -13,11 +15,13 @@
     "gh-pages": "^6.3.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.13.2",
     "tailwind-merge": "^3.7.0"
   },
   "scripts": {
-    "deploy": "node scripts/deploy.mjs",
+    "predeploy": "node scripts/confirm-deploy.mjs && npm run build",
+    "deploy": "gh-pages -d build",
     "start": "vite",
     "build": "vite build",
     "postbuild": "node scripts/copy-404.js",

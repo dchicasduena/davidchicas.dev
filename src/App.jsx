@@ -1,14 +1,18 @@
-import React, { useEffect, useLayoutEffect } from 'react';
-import { BrowserRouter as Router, useLocation } from 'react-router-dom';
+import React, { useLayoutEffect } from 'react';
+import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import './App.css';
 
 import Footer from './components/Footer';
+import Header from './components/Header';
 import Home from './components/Home';
 import AboutMe from './components/AboutMe';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
-import NotFoundArt from './components/NotFoundArt';
-import { ButtonLink } from './components/ui/button';
+import Blog from './components/Blog';
+import CustomCursor from './components/CustomCursor';
+import NotFound from './components/dithercn/not-found';
+import { MeshGradient } from './components/dithercn/mesh-gradient';
+import { DitherPageTransition } from './components/dithercn/page-transition';
 
 const legacyProjectRoutes = {
   '/tfmm': 'project-tfmm',
@@ -17,48 +21,38 @@ const legacyProjectRoutes = {
   '/moreprojects': 'projects',
 };
 
-const notFoundArt = String.raw` __    __   ______   __    __ 
-|  \  |  \ /      \ |  \  |  \
-| $$  | $$|  $$$$$$\| $$  | $$
-| $$__| $$| $$$\| $$| $$__| $$
-| $$    $$| $$$$\ $$| $$    $$
- \$$$$$$$$| $$\$$\$$ \$$$$$$$$
-      | $$| $$_\$$$$      | $$
-      | $$ \$$  \$$$      | $$
-       \$$  \$$$$$$        \$$
-                              `;
+const sectionRoutes = {
+  '/about': AboutMe,
+  '/projects': Projects,
+  '/contact': Contact,
+  '/blog': Blog,
+};
+
+const HOME_BACKGROUND_PALETTE = [
+  '#0A0A0A',
+  '#141414',
+  'var(--purple)',
+];
+const PAGE_BACKGROUND_PALETTE = [
+  '#0A0A0A',
+  '#141414',
+  '#141414',
+  '#141414',
+  '#141414',
+];
 
 const Portfolio = () => {
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '').toLowerCase();
-  const isPortfolioPath = normalizedPath === '' || Object.prototype.hasOwnProperty.call(legacyProjectRoutes, normalizedPath);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    let frameId = null;
-    let pointerX = window.innerWidth / 2;
-    let pointerY = window.innerHeight / 2;
-
-    const updatePointer = (event) => {
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-
-      if (frameId !== null) return;
-
-      frameId = window.requestAnimationFrame(() => {
-        root.style.setProperty('--pointer-x', `${pointerX}px`);
-        root.style.setProperty('--pointer-y', `${pointerY}px`);
-        frameId = null;
-      });
-    };
-
-    window.addEventListener('pointermove', updatePointer, { passive: true });
-
-    return () => {
-      window.removeEventListener('pointermove', updatePointer);
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
-    };
-  }, []);
+  const legacyProjectId = legacyProjectRoutes[normalizedPath];
+  const isBlogRoute = normalizedPath === '/blog' || normalizedPath.startsWith('/blog/');
+  const Page = legacyProjectId ? Projects : sectionRoutes[normalizedPath] || (isBlogRoute ? Blog : null);
+  const blogSlug = normalizedPath.startsWith('/blog/')
+    ? normalizedPath.slice('/blog/'.length)
+    : undefined;
+  const isHome = normalizedPath === '';
+  const isProjectsPage = Page === Projects;
+  const isPortfolioPath = isHome || Boolean(Page);
 
   useLayoutEffect(() => {
     const history = window.history;
@@ -73,55 +67,54 @@ const Portfolio = () => {
   }, []);
 
   useLayoutEffect(() => {
-    const targetId = legacyProjectRoutes[normalizedPath];
+    const targetId = legacyProjectId;
 
     if (targetId) {
       document.getElementById(targetId)?.scrollIntoView?.({ block: 'start' });
-    } else if (normalizedPath === '') {
+    } else {
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
     }
-  }, [normalizedPath]);
+  }, [isHome, legacyProjectId, normalizedPath]);
 
-  if (!isPortfolioPath) {
-    return (
-      <>
-        <div className="crt-screen-effects" aria-hidden="true" />
-        <main className="App not-found-content">
-          <NotFoundArt art={notFoundArt} />
-          <h1 className="not-found-title">
-            Sorry something went wrong <span className="not-found-cursor" aria-hidden="true">_</span>
-          </h1>
-          <p className="project-links">
-            <ButtonLink className="legacy-link" href="/">
-              GO BACK
-            </ButtonLink>
-          </p>
-        </main>
-      </>
-    );
-  }
+  const pageContent = isPortfolioPath
+    ? (isHome ? <Home /> : <Page slug={blogSlug} />)
+    : <NotFound />;
 
   return (
     <>
-      <div className="crt-screen-effects" aria-hidden="true" />
-      <div className="App">
-        <Home />
-        <main id="main" className="terminal-content">
-          <AboutMe />
-          <Projects />
-          <Contact />
-          <Footer />
-        </main>
+      <div className={`App${isProjectsPage ? ' App--projects' : ''}${isBlogRoute ? ' App--blog' : ''}`}>
+        <MeshGradient
+          blobs={8}
+          size={0.3}
+          interactive
+          clickRipple={isHome}
+          palette={isHome ? HOME_BACKGROUND_PALETTE : PAGE_BACKGROUND_PALETTE}
+          matrix="bayer8"
+          cell={2}
+          className="page-background"
+        />
+        <Header />
+        <div className="page-content">
+          <main id="main">
+            {pageContent}
+            <Footer isContactPage={normalizedPath === '/contact'} />
+          </main>
+        </div>
       </div>
+      <DitherPageTransition routeKey={normalizedPath} />
+      <CustomCursor />
     </>
   );
 };
 
-const App = () => (
-  <Router>
-    <Portfolio />
-  </Router>
-);
+const router = createBrowserRouter([
+  {
+    path: '*',
+    element: <Portfolio />,
+  },
+]);
+
+const App = () => <RouterProvider router={router} />;
 
 export default App;

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /blog
+Disallow: /for-agents/blog
 
-Sitemap: https://davidchicas.me/sitemap.xml
+Sitemap: https://davidchicas.dev/sitemap.xml
