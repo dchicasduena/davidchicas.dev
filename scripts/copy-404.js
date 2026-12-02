@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const buildDirectory = path.resolve(__dirname, '..', 'build');
+const agentContentDirectory = path.resolve(__dirname, '..', 'public', 'for-agents');
 const indexPath = path.join(buildDirectory, 'index.html');
 const indexHtml = fs.readFileSync(indexPath, 'utf8');
 
@@ -31,7 +32,29 @@ const replaceRequired = (html, pattern, replacement) => {
   return html.replace(pattern, replacement);
 };
 
-const createRouteHtml = ({ path: routePath, title, description }) => {
+const addFallbackContent = (html, content) =>
+  replaceRequired(
+    html,
+    /<div id="root"><\/div>/,
+    `<div id="root"></div><main class="crawlability-fallback"><article>${content}</article></main>`,
+  );
+
+const renderAgentPage = async (React, ReactMarkdown, renderToStaticMarkup, pageName) => {
+  const markdownPath = path.join(agentContentDirectory, `${pageName}.md`);
+  const markdown = fs.readFileSync(markdownPath, 'utf8');
+  const frontmatterPattern = /^---\r?\n[\s\S]*?\r?\n---\r?\n/;
+
+  if (!frontmatterPattern.test(markdown)) {
+    throw new Error(`Unable to generate static content; missing frontmatter in ${markdownPath}.`);
+  }
+
+  const markdownBody = markdown.replace(frontmatterPattern, '').trim();
+  return renderToStaticMarkup(
+    React.createElement(ReactMarkdown, null, markdownBody),
+  );
+};
+
+const createRouteHtml = ({ path: routePath, title, description, content }) => {
   const canonicalUrl = `https://davidchicas.dev/${routePath}/`;
   let html = indexHtml;
   html = replaceRequired(html, /<title>.*?<\/title>/, `<title>${title}</title>`);
@@ -71,13 +94,47 @@ const createRouteHtml = ({ path: routePath, title, description }) => {
     `<meta name="twitter:description" content="${description}">`,
   );
 
-  return html;
+  return addFallbackContent(html, content);
 };
 
-fs.copyFileSync(indexPath, path.join(buildDirectory, '404.html'));
+const generateStaticPages = async () => {
+  const [reactModule, markdownModule, serverModule] = await Promise.all([
+    import('react'),
+    import('react-markdown'),
+    import('react-dom/server'),
+  ]);
+  const React = reactModule.default;
+  const ReactMarkdown = markdownModule.default;
+  const { renderToStaticMarkup } = serverModule;
+  const homeContent = await renderAgentPage(
+    React,
+    ReactMarkdown,
+    renderToStaticMarkup,
+    'home',
+  );
 
-for (const page of sectionPages) {
-  const pageDirectory = path.join(buildDirectory, page.path);
-  fs.mkdirSync(pageDirectory, { recursive: true });
-  fs.writeFileSync(path.join(pageDirectory, 'index.html'), createRouteHtml(page));
-}
+  fs.copyFileSync(indexPath, path.join(buildDirectory, '404.html'));
+  fs.writeFileSync(path.join(buildDirectory, '.nojekyll'), '');
+  fs.writeFileSync(indexPath, addFallbackContent(indexHtml, homeContent));
+
+  for (const page of sectionPages) {
+    const pageDirectory = path.join(buildDirectory, page.path);
+    const content = await renderAgentPage(
+      React,
+      ReactMarkdown,
+      renderToStaticMarkup,
+      page.path,
+    );
+
+    fs.mkdirSync(pageDirectory, { recursive: true });
+    fs.writeFileSync(
+      path.join(pageDirectory, 'index.html'),
+      createRouteHtml({ ...page, content }),
+    );
+  }
+};
+
+generateStaticPages().catch((error) => {
+  console.error('Unable to generate static crawlable pages:', error);
+  process.exitCode = 1;
+});

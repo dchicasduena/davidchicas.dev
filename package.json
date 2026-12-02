@@ -21,7 +21,7 @@
   },
   "scripts": {
     "predeploy": "node scripts/confirm-deploy.mjs && npm run build",
-    "deploy": "gh-pages -d build",
+    "deploy": "gh-pages -d build --nojekyll",
     "start": "vite",
     "build": "vite build",
     "postbuild": "node scripts/copy-404.js",
