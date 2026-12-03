@@ -9,6 +9,8 @@ Software developer, front-end designer, web craft enthusiast, and music nerd.
 
 Based in St. John's, Newfoundland, creating cool websites and focusing on the little details.
 
+Canonical page: [davidchicas.dev/](https://davidchicas.dev/)
+
 ## Pages
 
 - [About](https://davidchicas.dev/for-agents/about.md)

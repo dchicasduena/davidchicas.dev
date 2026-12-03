@@ -48,4 +48,4 @@ Technologies: React, Pokémon TCG API.
 - [Project site](https://card-binder.netlify.app/)
 - [Source code](https://github.com/dchicasduena/card.binder)
 
-Canonical page: [davidchicas.dev/projects](https://davidchicas.dev/projects)
+Canonical page: [davidchicas.dev/projects/](https://davidchicas.dev/projects/)

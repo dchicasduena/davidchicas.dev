@@ -8,3 +8,4 @@
 - [About](https://davidchicas.dev/for-agents/about.md): work, interests, languages, and tools
 - [Projects](https://davidchicas.dev/for-agents/projects.md): project descriptions, technologies, live sites, and source code
 - [Contact](https://davidchicas.dev/for-agents/contact.md): email and public profiles
+- [Resume](https://davidchicas.dev/for-agents/resume.md): readable text version of the resume
