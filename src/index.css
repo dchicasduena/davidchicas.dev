@@ -122,6 +122,7 @@ html {
   scroll-padding-top: 1.5rem;
   scrollbar-width: none;
   cursor: url('./assets/cursors/Normal Select Light.cur') 2 1, auto;
+  background: var(--night);
 }
 
 html::-webkit-scrollbar {

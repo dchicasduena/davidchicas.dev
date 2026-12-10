@@ -83,7 +83,7 @@ const Portfolio = () => {
 
   return (
     <>
-      <div className={`App${isProjectsPage ? ' App--projects' : ''}${isBlogRoute ? ' App--blog' : ''}`}>
+      <div className="page-background-layer" aria-hidden="true">
         <MeshGradient
           blobs={8}
           size={0.3}
@@ -94,6 +94,8 @@ const Portfolio = () => {
           cell={2}
           className="page-background"
         />
+      </div>
+      <div className={`App${isProjectsPage ? ' App--projects' : ''}${isBlogRoute ? ' App--blog' : ''}`}>
         <Header />
         <div className="page-content">
           <main id="main">

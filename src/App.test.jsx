@@ -43,7 +43,9 @@ test('renders the home page and navigation links to section pages', () => {
   expect(screen.queryByRole('heading', { name: /contact/i })).not.toBeInTheDocument();
   const background = container.querySelector('[data-dither-fallback]')?.parentElement;
   expect(background).toHaveClass('page-background');
-  expect(background.parentElement).toHaveClass('App');
+  expect(background.parentElement).toHaveClass('page-background-layer');
+  expect(background.parentElement.parentElement).toBe(container);
+  expect(container.querySelector('.App')).not.toContainElement(background);
   expect(background).not.toHaveClass('fixed');
   expect(background).toHaveAttribute('aria-hidden', 'true');
   expect(background).toHaveAttribute('data-mouse-interactive', 'true');

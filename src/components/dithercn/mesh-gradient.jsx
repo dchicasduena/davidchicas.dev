@@ -131,29 +131,31 @@ export const MeshGradient = ({
     }
 
     const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    if (!hoverPointer.matches) {
-      return undefined;
-    }
-
-    const locate = (event) => {
-      if (event.pointerType !== "mouse") {
-        return;
-      }
-
+    const updatePointerPosition = (event) => {
       const rect = root.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       const pointer = pointerRef.current;
-      pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      const isInside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
+      pointer.inside = event.pointerType === "mouse" && isInside;
 
-      if (pointer.inside) {
-        const target = [x / rect.width, 1 - y / rect.height];
-        pointer.aspect = rect.width / rect.height;
-        if (!pointer.initialized) {
-          pointer.current = target;
-          pointer.initialized = true;
-        }
-        pointer.target = target;
+      if (!isInside || !rect.width || !rect.height) {
+        return null;
+      }
+
+      const target = [x / rect.width, 1 - y / rect.height];
+      pointer.aspect = rect.width / rect.height;
+      if (!pointer.initialized) {
+        pointer.current = target;
+        pointer.initialized = true;
+      }
+      pointer.target = target;
+      return pointer;
+    };
+
+    const locate = (event) => {
+      if (event.pointerType === "mouse") {
+        updatePointerPosition(event);
       }
     };
 
@@ -162,16 +164,15 @@ export const MeshGradient = ({
     };
 
     const onPointerDown = (event) => {
-      locate(event);
       if (
         event.target instanceof Element
-        && event.target.closest("[data-no-click-ripple]")
+        && event.target.closest("a, button, [role='button'], [data-no-click-ripple]")
       ) {
         return;
       }
 
-      const pointer = pointerRef.current;
-      if (!pointer.inside) {
+      const pointer = updatePointerPosition(event);
+      if (!pointer) {
         return;
       }
 
@@ -185,17 +186,21 @@ export const MeshGradient = ({
       }
     };
 
-    window.addEventListener("pointermove", locate, { passive: true });
+    if (hoverPointer.matches) {
+      window.addEventListener("pointermove", locate, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    }
     if (clickRipple) {
       window.addEventListener("pointerdown", onPointerDown, { passive: true });
     }
-    document.documentElement.addEventListener("pointerleave", onPointerLeave);
     return () => {
-      window.removeEventListener("pointermove", locate);
+      if (hoverPointer.matches) {
+        window.removeEventListener("pointermove", locate);
+        document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+      }
       if (clickRipple) {
         window.removeEventListener("pointerdown", onPointerDown);
       }
-      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
       pointerRef.current = createPointerState();
     };
   }, [interactive, clickRipple, reducedMotion]);
